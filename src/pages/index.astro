@@ -2,7 +2,6 @@
 import { getCollection } from 'astro:content';
 import { readFileSync } from 'node:fs';
 import Base from '../layouts/Base.astro';
-import Mohur from '../components/Mohur.astro';
 import Icon from '../components/Icon.astro';
 import { url, hamisi, tarixYaz, KATEQORIYALAR, MOVZU_SLUG as KCLASS, MOVZU_DESC as KDESC } from '../lib/site';
 
@@ -55,550 +54,427 @@ const ticker = lugat.map((l) => ({ t: l.data.termin, ar: l.data.ereb }));
 const gates = movzular;
 ---
 <Base>
-  <!-- 1. Giriş: şəbəkə pəncərəsi və mehrab -->
-  <section class="hero band-top" data-hero>
-    <canvas class="glass" data-glass aria-hidden="true"></canvas>
-    <div class="hero-shade" aria-hidden="true"></div>
-    <div class="niche" data-niche>
-      <svg class="niche-cap" viewBox="0 0 240 120" preserveAspectRatio="none" aria-hidden="true">
-        <path class="nc-fill" d="M0 120C0 55 70 18 120 0C170 18 240 55 240 120Z" />
-        <path class="nc-line" pathLength="1" d="M7.2 120C7.2 60 74 25 120 8.5C166 25 232.8 60 232.8 120" />
-        <path class="nc-line thin" pathLength="1" d="M12 120C12 64 77 31 120 15.5C163 31 228 64 228 120" />
-      </svg>
-      <!-- Tağın təpəsində aypara və ulduz: bayraqdakı kimi yana açılır -->
-      <svg class="nc-alem" viewBox="-12 -12 24 24" aria-hidden="true">
-        <path class="nca-c" d="M5.89 -8.08A10 10 0 1 0 5.89 8.08A8.4 8.4 0 1 1 5.89 -8.08Z" />
-        <path class="nca-s" d="M10.6 0L9.52 1.08L9.52 2.62L7.98 2.62L6.9 3.7L5.82 2.62L4.28 2.62L4.28 1.08L3.2 0L4.28 -1.08L4.28 -2.62L5.82 -2.62L6.9 -3.7L7.98 -2.62L9.52 -2.62L9.52 -1.08Z" />
-      </svg>
-      <div class="niche-in">
+  <script is:inline>
+    // Səhnənin rejimi səhifə çəkilməzdən əvvəl seçilir (düzülüş sonradan tullanmasın)
+    (function () {
+      var d = document.documentElement, ok = false;
+      try { ok = !!document.createElement('canvas').getContext('webgl2'); } catch (e) {}
+      if (!ok || d.dataset.scene === 'off') return;
+      d.classList.add(matchMedia('(prefers-reduced-motion: reduce)').matches ? 'still-3d' : 'has-3d');
+    })();
+  </script>
+  <div class="world">
+    <canvas class="scene" data-scene-canvas aria-hidden="true"></canvas>
+    <div class="veil" data-veil aria-hidden="true"></div>
+
+    <!-- 1. Giriş: sübh, su üzərində səkkiz qapılı bina -->
+    <section class="hero" data-stage="giris">
+      <div class="wrap hero-in">
         <!-- Nazil olan ilk ayə: Ələq surəsi, 1 -->
         <figure class="iqra">
           <blockquote class="iqra-ar" lang="ar" dir="rtl"><p>{iqra}</p></blockquote>
           <p class="iqra-az">{iqraAz}</p>
           <figcaption>Ələq surəsi (96), ayə 1. Məal: Z. Bünyadov və V. Məmmədəliyev.</figcaption>
         </figure>
-        <p class="hero-date"><span data-hijri-today>Hicri təqvim</span></p>
-        <h1 class="hero-title">
-          <span class="sr-only">İslami bilik</span>
-          <span class="ht" aria-hidden="true">
-            <span class="ht-line"><span class="ht-w"><span class="ht-i">I<svg class="ht-dot" viewBox="-12 -12 24 24"><path d="M12 0L8.49 3.51L8.49 8.49L3.51 8.49L0 12L-3.51 8.49L-8.49 8.49L-8.49 3.51L-12 0L-8.49 -3.51L-8.49 -8.49L-3.51 -8.49L0 -12L3.51 -8.49L8.49 -8.49L8.49 -3.51Z" /></svg></span>slami</span></span>
-            <span class="ht-line"><span class="ht-w">bilik</span></span>
-          </span>
-        </h1>
-        <p class="hero-lead">Müəllifin və İslam mütəfəkkirlərinin məqalələri, interaktiv silsilələr və İslam fəlsəfəsinə dair şərhlər. Hər termin, şəxs və yer bir-birinə bağlıdır.</p>
-        <button class="hero-search" type="button" data-open-search>
-          <Icon name="search" /><span>Nə öyrənmək istəyirsiniz?</span><kbd>/</kbd>
-        </button>
-        <div class="hero-cta">
-          <a class="btn" href={first?.link ?? url('kitabxana/')} data-primary-cta>Oxumağa başla</a>
-          <a class="btn btn-ghost" href={url('kitabxana/')}>Kitabxanaya bax</a>
+        <div class="hero-main">
+          <p class="hero-date"><span data-hijri-today>Hicri təqvim</span></p>
+          <h1 class="hero-title">İslami bilik</h1>
+          <p class="hero-lead">Müəllifin və İslam mütəfəkkirlərinin məqalələri, interaktiv silsilələr və İslam fəlsəfəsinə dair şərhlər. Hər termin, şəxs və yer bir-birinə bağlıdır.</p>
+          <button class="hero-search" type="button" data-open-search>
+            <Icon name="search" /><span>Nə öyrənmək istəyirsiniz?</span><kbd>/</kbd>
+          </button>
+          <div class="hero-cta">
+            <a class="btn" href={first?.link ?? url('kitabxana/')} data-primary-cta>Oxumağa başla</a>
+            <a class="btn btn-ghost" href={url('kitabxana/')}>Kitabxanaya bax</a>
+          </div>
         </div>
       </div>
-    </div>
-    <div class="ticker" aria-label="Lüğətdən terminlər">
-      <div class="ticker-track">
-        {[0, 1, 2, 3].map((r) => ticker.map((x) => (
-          <a href={url('lugat/')} class="tk" tabindex={r ? -1 : undefined} aria-hidden={r ? 'true' : undefined}>
-            <span class="tk-t">{x.t}</span>{x.ar && <span class="tk-ar" lang="ar" dir="rtl">{x.ar}</span>}<span class="tk-star" aria-hidden="true"></span>
-          </a>
-        )))}
-      </div>
-    </div>
-  </section>
-
-  <!-- 2. Bu gün: üç şüşə lövhə -->
-  <section class="wrap today" aria-label="Bu gün">
-    <article class="pane p-vird" data-vird={JSON.stringify(vird)}>
-      <p class="pane-label"><Icon name="clock" size={16} />Günün virdi</p>
-      <a href={first?.link ?? url('kitabxana/')} class="pane-link">
-        <h2 data-v-title>{first?.basliq ?? 'Kitabxana'}</h2>
-        <p data-v-meta>{first?.tesvir ?? ''}</p>
-      </a>
-    </article>
-    <article class="pane p-cont" data-continue hidden>
-      <p class="pane-label"><Icon name="bookmark" size={16} />Qaldığınız yer</p>
-      <a href="#" class="pane-link">
-        <h2 data-c-title></h2>
-        <p data-c-meta></p>
-      </a>
-    </article>
-    <article class="pane p-yol">
-      <p class="pane-label"><Icon name="path" size={16} />Öyrənmə yolu</p>
-      {yollar[0] && (
-        <a href={url(`yollar/${yollar[0].id}/`)} class="pane-link">
-          <h2>{yollar[0].data.basliq}</h2>
-          <p>{yollar[0].data.tesvir}</p>
-        </a>
-      )}
-    </article>
-  </section>
-
-  <!-- 3. Rəf: əlyazma cildlərinin kürəkləri -->
-  <section class="block shelf" aria-labelledby="hs-h">
-    <div class="wrap block-head">
-      <div>
-        <p class="eyebrow">Rəf</p>
-        <h2 id="hs-h">Silsilələr, kitablar, dəftər</h2>
-      </div>
-    </div>
-    <ol class="wrap spines" data-spines>
-      {shelf.map((s, i) => (
-        <li class:list={['spine', `sp-${s.tema}`, i === 0 && 'is-open']}>
-          <a href={s.href} class="sp-link">
-            <span class="sp-back" aria-hidden="true">
-              <span class="sp-band"></span>
-              <span class="sp-title">{s.basliq}</span>
-              <span class="sp-mini"><Mohur seed={`${s.seed}-k`} draw={false} /></span>
-              <span class="sp-band"></span>
-            </span>
-            <span class="sp-cover">
-              <span class="sp-medal" aria-hidden="true"><Mohur seed={s.seed} draw={false} vt={s.key} /></span>
-              <span class="sp-corner c1" aria-hidden="true"></span><span class="sp-corner c2" aria-hidden="true"></span>
-              <span class="sp-body">
-                <span class="sp-nov"><span>{s.nov}</span><span>{s.alt}</span></span>
-                <span class="sp-name">{s.basliq}</span>
-                {s.sitat && <span class="sp-sitat">{s.sitat}</span>}
-                <span class="sp-desc">{s.tesvir}</span>
-                <span class="sp-foot"><span class="sp-stat">{s.stat}</span><span class="sp-go">Aç <Icon name="arrow" size={18} /></span></span>
-              </span>
-            </span>
-          </a>
-        </li>
-      ))}
-    </ol>
-  </section>
-
-  <!-- 4. Mövzular: səkkiz qapılı bina, hər qapı bir mövzuya açılır -->
-  <section class="wrap block gates-block" id="movzular" aria-labelledby="mv-h">
-    <div class="block-head">
-      <div>
-        <p class="eyebrow">Mövzular</p>
-        <h2 id="mv-h">Səkkiz qapı</h2>
-        <p class="gates-lead">Kitabxananı səkkiz qapılı bir bina kimi təsəvvür edin: hər qapı bir mövzuya açılır. Qapını açıb içəri keçin.</p>
-      </div>
-      <a class="more" href={url('kitabxana/')}>Bütün kitabxana <Icon name="arrow" size={18} /></a>
-    </div>
-    <div class="facade" data-doors>
-      <ul class="doors">
-        {gates.map((g, i) => (
-          <li style={`--i:${i}`}>
-            <a class:list={['door', `gate-${g.cls}`]} href={url(`movzular/${g.cls}/`)} data-door>
-              <span class="d-portal">
-                <svg class="d-alem" viewBox="-10 -24 20 40" aria-hidden="true">
-                  <path class="da-rod" d="M0 -8.6V16" />
-                  <circle cx="0" cy="0" r="2.4" /><circle cx="0" cy="8" r="1.7" />
-                  <path d="M3.86 -20.36A6.6 6.6 0 1 0 3.86 -9.64A5.55 5.55 0 1 1 3.86 -20.36Z" />
-                  <path class="da-star" d="M6.2 -15L5.53 -14.33L5.53 -13.37L4.57 -13.37L3.9 -12.7L3.23 -13.37L2.27 -13.37L2.27 -14.33L1.6 -15L2.27 -15.67L2.27 -16.63L3.23 -16.63L3.9 -17.3L4.57 -16.63L5.53 -16.63L5.53 -15.67Z" />
-                </svg>
-                <span class="d-frame">
-                  <span class="d-in">
-                    <span class="d-desc">{g.desc}</span>
-                    <span class="d-n">{g.n > 0 ? `${g.n} yazı` : 'Hazırlanır'}</span>
-                  </span>
-                  <span class="d-leaf d-l" aria-hidden="true"><span class="d-knob"></span></span>
-                  <span class="d-leaf d-r" aria-hidden="true"><span class="d-knob"></span></span>
-                </span>
-              </span>
-              <span class="d-plaque">{g.ad}</span>
+      <div class="ticker" aria-label="Lüğətdən terminlər">
+        <div class="ticker-track">
+          {[0, 1].map((r) => ticker.map((x) => (
+            <a href={url('lugat/')} class="tk" tabindex={r ? -1 : undefined} aria-hidden={r ? 'true' : undefined}>
+              <span class="tk-t">{x.t}</span>{x.ar && <span class="tk-ar" lang="ar" dir="rtl">{x.ar}</span>}<span class="tk-star" aria-hidden="true"></span>
             </a>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
-  <!-- 5. Nur ayəsi: mişkat və çıraq -->
-  <section class="nur" data-nur aria-labelledby="nur-h">
-    <div class="wrap nur-in">
-      <svg class="lamp" viewBox="-110 -175 220 300" aria-hidden="true" data-lamp>
-        <defs>
-          <radialGradient id="lamp-glow"><stop offset="0" stop-color="#ffe7a8" stop-opacity="0.9" /><stop offset="0.35" stop-color="#e29a16" stop-opacity="0.35" /><stop offset="1" stop-color="#e29a16" stop-opacity="0" /></radialGradient>
-          <linearGradient id="lamp-glass" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f6d58a" stop-opacity="0.55" /><stop offset="1" stop-color="#c9952b" stop-opacity="0.25" /></linearGradient>
-        </defs>
-        <circle class="lamp-glow" cx="0" cy="22" r="110" fill="url(#lamp-glow)" />
-        <g class="lamp-chain"><circle cx="0" cy="-166" r="5" /><path d="M0-161L-36-64M0-161L0-64M0-161L36-64" /></g>
-        <path class="lamp-g" d="M-40-64H40L21-12H-21Z" />
-        <path class="lamp-g" d="M-21-12C-64-7-60 58-19 64H19C60 58 64-7 21-12Z" />
-        <path class="lamp-g" d="M-17 64H17L24 82H-24Z" />
-        <path class="lamp-band" d="M-35-52H35M-27-28H27M-46 18H46" />
-        <g class="lamp-dots"><circle cx="-26" cy="26" r="5" /><circle cx="0" cy="30" r="5" /><circle cx="26" cy="26" r="5" /></g>
-        <path class="lamp-flame" d="M0 2C7 12 8 20 0 28C-8 20-7 12 0 2Z" />
-      </svg>
-      <p class="eyebrow">Nur üzərində nur</p>
-      <h2 id="nur-h" class="sr-only">Nur surəsi, 35-ci ayə</h2>
-      <p class="nur-ar" lang="ar" dir="rtl" data-nur-text>{nur}</p>
-      <p class="nur-az" lang="az">{nurAz}</p>
-      <p class="nur-cap"><a href={url('meqaleler/portal-nece-oxunur/')}>Nur surəsi (24), ayə 35</a><span>Ərəb mətni: QuranEnc. Məal: Z. Bünyadov və V. Məmmədəliyev.</span></p>
-    </div>
-  </section>
-
-  <!-- 6. Zaman xətti: zəncir -->
-  {hadiseler.length > 0 && (
-    <section class="wrap block" aria-labelledby="tl-h">
-      <div class="block-head">
-        <div>
-          <p class="eyebrow">Xronologiya</p>
-          <h2 id="tl-h">Zamanın içindən</h2>
+          )))}
         </div>
-        <a class="more" href={url('xronologiya/')}>Bütün hadisələr <Icon name="arrow" size={18} /></a>
-      </div>
-      <div class="chain" data-chain>
-        <span class="chain-line" aria-hidden="true"><span data-chain-fill></span></span>
-        <ol class="strip" tabindex="0" aria-labelledby="tl-h">
-          {hadiseler.map((h) => (
-            <li>
-              <span class="st-node" aria-hidden="true"></span>
-              <span class="st-year">{h.data.miladi}</span>
-              {h.data.hicri && <span class="st-hijri">hicri {h.data.hicri}</span>}
-              <span class="st-title">{h.data.basliq}</span>
-            </li>
-          ))}
-        </ol>
       </div>
     </section>
-  )}
 
-  <!-- 7. Son əlavələr və bazalar -->
-  <section class="wrap block two" aria-label="Son əlavələr və bilik bazaları">
-    <div>
-      <div class="block-head">
-        <div><p class="eyebrow">Yeni</p><h2>Son əlavələr</h2></div>
-      </div>
-      <ol class="recent">
-        {son.map((x, i) => (
-          <li>
-            <a href={x.link}>
-              <span class="r-no" aria-hidden="true"><span>{i + 1}</span></span>
-              <span class="r-main"><span class="r-title">{x.basliq}</span><span class="r-meta"><span>{x.nov}</span><span>{tarixYaz(x.tarix)}</span></span></span>
-              <Icon name="arrow" size={20} />
+    <!-- 2. Bu gün -->
+    <section class="today-sec" data-stage="bugun" aria-label="Bu gün">
+      <div class="wrap today">
+        <article class="pane p-vird" data-vird={JSON.stringify(vird)}>
+          <p class="pane-label"><Icon name="clock" size={16} />Günün virdi</p>
+          <a href={first?.link ?? url('kitabxana/')} class="pane-link">
+            <h2 data-v-title>{first?.basliq ?? 'Kitabxana'}</h2>
+            <p data-v-meta>{first?.tesvir ?? ''}</p>
+          </a>
+        </article>
+        <article class="pane p-cont" data-continue hidden>
+          <p class="pane-label"><Icon name="bookmark" size={16} />Qaldığınız yer</p>
+          <a href="#" class="pane-link">
+            <h2 data-c-title></h2>
+            <p data-c-meta></p>
+          </a>
+        </article>
+        <article class="pane p-yol">
+          <p class="pane-label"><Icon name="path" size={16} />Öyrənmə yolu</p>
+          {yollar[0] && (
+            <a href={url(`yollar/${yollar[0].id}/`)} class="pane-link">
+              <h2>{yollar[0].data.basliq}</h2>
+              <p>{yollar[0].data.tesvir}</p>
             </a>
-          </li>
-        ))}
-      </ol>
-    </div>
-    <div>
-      <div class="block-head">
-        <div><p class="eyebrow">Bazalar</p><h2>Bağlı bilik</h2></div>
+          )}
+        </article>
       </div>
-      <ul class="bases">
-        <li><a href={url('lugat/')} class="b-lugat"><strong data-countup={counts.lugat}>{counts.lugat}</strong><span>termin lüğətdə</span></a></li>
-        <li><a href={url('sexsiyyetler/')} class="b-sexs"><strong data-countup={counts.sexs}>{counts.sexs}</strong><span>şəxsiyyət</span></a></li>
-        <li><a href={url('yerler/')} class="b-yer"><strong data-countup={counts.yer}>{counts.yer}</strong><span>yer xəritədə</span></a></li>
-        <li><a href={url('xronologiya/')} class="b-hadise"><strong data-countup={counts.hadise}>{counts.hadise}</strong><span>hadisə və hicri təqvim</span></a></li>
-      </ul>
-      <a class="flash-cta" href={url('fleskartlar/')}><Icon name="cards" /><span><strong>Fləşkartlarla təkrar et</strong><span>Bildiyiniz kartlar seyrək, unutduqlarınız tez-tez çıxır.</span></span></a>
-    </div>
-  </section>
+    </section>
+
+    <!-- 3. Səkkiz qapı: kamera bina ətrafında dövrə vurur, hər mövzunun qapısı açılır -->
+    <section class="pin" data-stage="qapilar" id="movzular" aria-labelledby="mv-h" style={`--n:${gates.length};--u:46svh`}>
+      <div class="pin-in">
+        <div class="wrap col">
+          <p class="eyebrow">Mövzular</p>
+          <h2 id="mv-h">Səkkiz qapı</h2>
+          <p class="lead">Kitabxananı səkkiz qapılı bir bina kimi təsəvvür edin: hər qapı bir mövzuya açılır. Qapını açıb içəri keçin.</p>
+          <ul class="gates">
+            {gates.map((g, i) => (
+              <li class:list={['gate', i === 0 && 'is-on']} data-gate={g.cls} style={`--k:var(--k-${g.cls})`}>
+                <a href={url(`movzular/${g.cls}/`)}>
+                  <span class="g-ad">{g.ad}</span>
+                  <span class="g-more"><span>{g.desc}</span><span class="g-n">{g.n > 0 ? `${g.n} yazı` : 'Hazırlanır'}</span></span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a class="more" href={url('kitabxana/')}>Bütün kitabxana <Icon name="arrow" size={18} /></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Rəf: salonda cildlər növbə ilə açılır -->
+    <section class="pin" data-stage="ref" aria-labelledby="hs-h" style={`--n:${shelf.length};--u:42svh`}>
+      <div class="pin-in">
+        <div class="wrap col">
+          <p class="eyebrow">Rəf</p>
+          <h2 id="hs-h">Silsilələr, kitablar, dəftər</h2>
+          <ol class="vols">
+            {shelf.map((s, i) => (
+              <li class:list={['vol', i === 0 && 'is-on']} data-vol data-seed={s.seed} data-basliq={s.basliq} data-tema={s.tema}>
+                <a href={s.href}>
+                  <span class="v-nov"><span>{s.nov}</span><span>{s.alt}</span></span>
+                  <span class="v-ad">{s.basliq}</span>
+                  {s.sitat && <span class="v-sitat">{s.sitat}</span>}
+                  <span class="v-desc">{s.tesvir}</span>
+                  <span class="v-foot"><span>{s.stat}</span><span class="v-go">Aç <Icon name="arrow" size={18} /></span></span>
+                </a>
+              </li>
+            ))}
+          </ol>
+          <div class="dots" data-dots>
+            {shelf.map((s, i) => <button type="button" data-goto={`ref:${i}`} aria-label={s.basliq}><span></span></button>)}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Nur ayəsi: salonda gecə düşür, qəndillər bir-bir yanır -->
+    <section class="pin nur" data-stage="nur" aria-labelledby="nur-h" style="--n:1;--u:150svh">
+      <div class="pin-in">
+        <div class="wrap nur-in">
+          <p class="eyebrow">Nur üzərində nur</p>
+          <h2 id="nur-h" class="sr-only">Nur surəsi, 35-ci ayə</h2>
+          <p class="nur-ar" lang="ar" dir="rtl">{nur}</p>
+          <p class="nur-az" lang="az">{nurAz}</p>
+          <p class="nur-cap"><a href={url('meqaleler/portal-nece-oxunur/')}>Nur surəsi (24), ayə 35</a><span>Ərəb mətni: QuranEnc. Məal: Z. Bünyadov və V. Məmmədəliyev.</span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Zaman yolu: hər tağ bir hadisədir -->
+    {hadiseler.length > 0 && (
+      <section class="pin yol" data-stage="zaman" aria-labelledby="tl-h" style={`--n:${hadiseler.length};--u:15svh`}>
+        <div class="pin-in">
+          <div class="wrap yol-in">
+            <div class="yol-head">
+              <div>
+                <p class="eyebrow">Xronologiya</p>
+                <h2 id="tl-h">Zamanın içindən</h2>
+              </div>
+              <a class="more" href={url('xronologiya/')}>Bütün hadisələr <Icon name="arrow" size={18} /></a>
+            </div>
+            <ol class="events">
+              {hadiseler.map((h, i) => (
+                <li class:list={['ev', i === 0 && 'is-on']} data-ev={String(h.data.miladi)}>
+                  <span class="e-year">{h.data.miladi}</span>
+                  {h.data.hicri && <span class="e-hijri">hicri {h.data.hicri}</span>}
+                  <span class="e-title">{h.data.basliq}</span>
+                </li>
+              ))}
+            </ol>
+            <span class="chain" aria-hidden="true"><span data-chain-fill></span></span>
+          </div>
+        </div>
+      </section>
+    )}
+
+    <!-- 7. Bağ: toxum ağaca çevrilir -->
+    <section class="bag" data-stage="bag" aria-label="Son əlavələr və bilik bazaları">
+      <div class="wrap bag-in">
+        <div class="panel">
+          <p class="eyebrow">Yeni</p>
+          <h2>Son əlavələr</h2>
+          <ol class="recent">
+            {son.map((x) => (
+              <li>
+                <a href={x.link}>
+                  <span class="r-main"><span class="r-title">{x.basliq}</span><span class="r-meta"><span>{x.nov}</span><span>{tarixYaz(x.tarix)}</span></span></span>
+                  <Icon name="arrow" size={20} />
+                </a>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div class="panel">
+          <p class="eyebrow">Bazalar</p>
+          <h2>Bağlı bilik</h2>
+          <ul class="bases">
+            <li><a href={url('lugat/')}><strong>{counts.lugat}</strong><span>termin lüğətdə</span></a></li>
+            <li><a href={url('sexsiyyetler/')}><strong>{counts.sexs}</strong><span>şəxsiyyət</span></a></li>
+            <li><a href={url('yerler/')}><strong>{counts.yer}</strong><span>yer xəritədə</span></a></li>
+            <li><a href={url('xronologiya/')}><strong>{counts.hadise}</strong><span>hadisə və hicri təqvim</span></a></li>
+          </ul>
+          <a class="flash-cta" href={url('fleskartlar/')}><Icon name="cards" /><span><strong>Fləşkartlarla təkrar et</strong><span>Bildiyiniz kartlar seyrək, unutduqlarınız tez-tez çıxır.</span></span></a>
+        </div>
+      </div>
+    </section>
+  </div>
 </Base>
 
 <script>
-  import '../scripts/home';
+  const root = document.documentElement;
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-scene-canvas]');
+  const still = root.classList.contains('still-3d');
+  if (canvas && (still || root.classList.contains('has-3d'))) {
+    // 3D ayrıca paketdir: mətn əvvəl görünür, səhnə sonra qoşulur
+    const start = () => import('../three/home')
+      .then((m) => m.mountHome(canvas, still))
+      .then(() => canvas.classList.add('is-ready'))
+      .catch((e) => { console.warn('3D səhnə açılmadı', e); root.classList.remove('has-3d', 'still-3d'); });
+    requestAnimationFrame(() => setTimeout(start, 30));
+  }
 </script>
 
 <style>
-  /* ---------- 1. Giriş ---------- */
-  .hero { position: relative; min-height: min(100svh, 980px); display: flex; flex-direction: column; background: var(--qoz); color: var(--ink); overflow: hidden; isolation: isolate; }
-  .glass { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; display: block; }
-  .hero-shade { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(120% 90% at 50% 30%, transparent 45%, rgba(20, 13, 9, 0.55) 100%), linear-gradient(180deg, rgba(20, 13, 9, 0.55), transparent 20%); }
-  .niche { --inset: 3%; --lap: 23cqw; position: relative; flex: 1; display: flex; flex-direction: column; width: min(44rem, 100% - 2 * var(--gutter)); margin: 4.6rem auto 0; container-type: inline-size; filter: drop-shadow(0 30px 60px rgba(0, 0, 0, 0.45)); }
-  .niche-cap { display: block; width: 100%; height: auto; aspect-ratio: 2.4 / 1; margin-bottom: -1px; overflow: visible; }
-  .nc-fill { fill: var(--bg); }
-  .nc-line { fill: none; stroke: var(--zer); stroke-width: 1.1; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; animation: nc-draw 1.6s 0.25s var(--e-calm) forwards; }
-  .nc-line.thin { stroke-width: 0.7; opacity: 0.7; animation-delay: 0.45s; }
-  @keyframes nc-draw { to { stroke-dashoffset: 0; } }
-  /* Tağın təpəsində aypara və ulduz (alem) */
-  .nc-alem { position: absolute; left: 50%; top: 4.4cqw; width: clamp(1.9rem, 6cqw, 2.7rem); height: auto; translate: -50% 0; overflow: visible; z-index: 1; animation: alem-in 1.1s 1s var(--e-enter) both; }
-  .nca-c { fill: var(--zer); }
-  .nca-s { fill: var(--lal); transform-box: fill-box; transform-origin: center; animation: alem-star 1.2s 1.35s var(--e-enter) both; }
-  :global([data-theme='gece']) .nca-s { fill: #e8576b; }
-  @keyframes alem-in { from { opacity: 0; transform: translateY(12px) scale(0.5) rotate(-40deg); } }
-  @keyframes alem-star { from { opacity: 0; transform: scale(0) rotate(-135deg); } }
-  /* Nazil olan ilk ayə: sağdan sola işıq kimi açılır */
-  .iqra { margin: 0 0 1.15rem; display: flex; flex-direction: column; align-items: center; gap: 0.25rem; max-width: 36rem; }
-  .iqra-ar { margin: 0; padding: 0; border: 0; font-style: normal; }
+  /* Ana səhifə həmişə səmanın altındadır: öz rəng dəsti var, oxu rejimindən asılı deyil */
+  .world {
+    --bg: #0a1433; --ink: #fff6e3; --muted: #d5dcf2; --line: rgba(255, 246, 227, 0.22); --accent: #f4c869; --accent-ink: #1a1436; --accent-2: #8fe3d6; --surface: rgba(10, 20, 51, 0.74);
+    position: relative; color: var(--ink); margin-top: -5.5rem; margin-bottom: -7rem; isolation: isolate;
+    background: linear-gradient(180deg, #13286b, #6f6bab 34svh, #ffc39a 92svh, #17326f 150svh, #0a1433 260svh, #0a1640 calc(100% - 120svh), #24549b);
+  }
+  .scene { position: absolute; inset: 0 0 auto; width: 100%; height: 100svh; display: block; opacity: 0; z-index: -2; transition: opacity 1.1s var(--e-calm); }
+  .scene.is-ready { opacity: 1; }
+  .veil { display: none; }
+  :global(.has-3d) .scene { position: fixed; height: 100lvh; }
+  :global(.has-3d) .veil { display: block; position: fixed; inset: 0; z-index: -1; opacity: 0; pointer-events: none; }
+  h2 { margin: 0 0 0.7rem; font-size: clamp(1.9rem, 4vw, 3rem); color: var(--ink); }
+  .eyebrow { margin-bottom: 0.5rem; }
+  .lead { color: var(--ink); max-width: 44ch; }
+  .more { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; color: var(--accent); text-decoration: none; font-weight: 500; }
+  .more :global(svg), .v-go :global(svg) { transition: transform var(--t-std) var(--e-enter); }
+  .more:hover :global(svg), .vol a:hover .v-go :global(svg) { transform: translateX(5px); }
+
+  /* 1. Giriş */
+  .hero { position: relative; min-height: 100svh; display: flex; flex-direction: column; }
+  .hero::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(13, 26, 74, 0.86), rgba(13, 26, 74, 0.6) 36%, transparent 62%); pointer-events: none; }
+  .hero-in { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: clamp(1.4rem, 3.6vh, 2.6rem); padding: 6.4rem 0 1.6rem; }
+  .iqra { margin: 0; max-width: 33rem; padding-bottom: clamp(1.2rem, 3vh, 2rem); position: relative; }
+  .iqra::after { content: ''; position: absolute; left: 0; bottom: 0; width: min(100%, 26rem); height: 1px; background: linear-gradient(90deg, var(--accent), transparent); }
+  .iqra-ar { margin: 0; padding: 0; border: 0; font-style: normal; color: #fff; font-size: clamp(1.75rem, 3.1vw, 2.6rem); line-height: 1.95; }
   .iqra-ar::before { display: none; }
-  .iqra-ar p {
-    margin: 0; font-family: var(--f-ar); font-size: clamp(1.45rem, 4.7cqw, 2.15rem); line-height: 1.75; color: var(--accent); text-wrap: balance;
-    -webkit-mask-image: linear-gradient(270deg, #000 44%, transparent 56%); mask-image: linear-gradient(270deg, #000 44%, transparent 56%);
-    -webkit-mask-size: 260% 100%; mask-size: 260% 100%; -webkit-mask-position: 100% 0; mask-position: 100% 0;
-    animation: iqra-in 1.7s 0.3s var(--e-calm) both;
-  }
-  @keyframes iqra-in { from { -webkit-mask-position: 0 0; mask-position: 0 0; } }
-  .iqra-az { margin: 0; max-width: 42ch; font-family: var(--f-text); font-style: italic; font-size: 0.98rem; line-height: 1.45; color: var(--ink); opacity: 0.86; text-wrap: balance; animation: rise-in 0.8s 1.1s var(--e-enter) both; }
-  .iqra figcaption { font-size: 0.76rem; color: var(--muted); animation: rise-in 0.8s 1.25s var(--e-enter) both; }
-  .niche-in { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 clamp(1.4rem, 6%, 3.4rem) 3.2rem; background: linear-gradient(transparent var(--lap), var(--bg) var(--lap)); color: var(--ink); margin-top: calc(-1 * var(--lap)); }
-  .niche-in::before, .niche-in::after { content: ''; position: absolute; top: var(--lap); bottom: 0; width: 1px; background: var(--zer); transform-origin: top; animation: nc-side 1.2s 0.9s var(--e-calm) both; }
-  .niche-in::before { left: var(--inset); box-shadow: 7px 0 0 -0px color-mix(in srgb, var(--zer) 55%, transparent); }
-  .niche-in::after { right: var(--inset); box-shadow: -7px 0 0 0 color-mix(in srgb, var(--zer) 55%, transparent); }
-  @keyframes nc-side { from { transform: scaleY(0); } }
-  .hero-date { display: inline-flex; align-items: center; gap: 0.55rem; font-size: 0.92rem; color: var(--accent-2); margin: 0 0 0.9rem; animation: rise-in 0.8s 0.5s var(--e-enter) both; }
-  .hero-date::before, .hero-date::after { content: ''; width: 1.6rem; height: 1px; background: currentColor; opacity: 0.6; }
-  .hero-title { font-size: clamp(3.2rem, 10vw, 6rem); line-height: 0.9; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 1.2rem; color: var(--ink); }
-  .ht { display: block; }
-  .ht-line { display: block; overflow: hidden; padding: 0.26em 0.05em 0.04em; margin-top: -0.26em; }
-  .ht-w { display: inline-block; animation: rise 1.1s 0.55s var(--e-enter) both; }
-  .ht-line:nth-child(2) .ht-w { animation-delay: 0.68s; }
-  .ht-i { position: relative; display: inline-block; }
-  .ht-dot { position: absolute; left: 50%; top: -0.17em; width: 0.26em; height: 0.26em; translate: -50% 0; fill: var(--kehreba); animation: dot-in 0.9s 1.35s var(--e-enter) both; }
-  @keyframes rise { from { transform: translateY(108%); } }
-  @keyframes rise-in { from { opacity: 0; transform: translateY(14px); } }
-  @keyframes dot-in { from { opacity: 0; transform: scale(0) rotate(-180deg); } }
-  .hero-lead { font-family: var(--f-text); font-size: clamp(1.1rem, 1.7vw, 1.28rem); line-height: 1.55; max-width: 44ch; color: var(--muted); margin: 0 0 1.6rem; text-wrap: pretty; animation: rise-in 0.8s 0.85s var(--e-enter) both; }
-  .hero-search {
-    display: flex; align-items: center; gap: 0.8rem; width: min(100%, 30rem); padding: 0 0.6rem 0 1.1rem; height: 56px; font: inherit; font-size: 1rem; text-align: left;
-    background: var(--surface); border: 1px solid var(--line); border-radius: var(--bevel); color: var(--muted); cursor: text;
-    transition: border-color var(--t-std) var(--ease), box-shadow var(--t-std) var(--ease);
-    animation: rise-in 0.8s 0.95s var(--e-enter) both;
-  }
-  @supports (corner-shape: bevel) { .hero-search { corner-shape: bevel; } }
+  .iqra-ar p { margin: 0; text-align: left; }
+  .iqra-az { font-family: var(--f-text); font-size: 1.22rem; margin: 0.3rem 0 0.35rem; }
+  .iqra figcaption { font-size: 0.8rem; color: var(--muted); }
+  .hero-main { max-width: 33rem; }
+  .hero-date { margin: 0 0 1rem; color: var(--accent); font-size: 0.95rem; }
+  .hero-title { font-size: clamp(3.2rem, 7.4vw, 6.1rem); line-height: 0.98; font-weight: 640; letter-spacing: -0.025em; margin: 0 0 1rem; color: #fff; }
+  .hero-lead { font-size: 1.05rem; color: var(--ink); max-width: 44ch; }
+  .hero-search { display: flex; align-items: center; gap: 0.8rem; width: 100%; max-width: 27rem; min-height: 54px; padding: 0 1rem; font: inherit; color: var(--ink); background: rgba(8, 17, 48, 0.62); border: 1px solid rgba(255, 246, 227, 0.36); border-radius: var(--bevel); cursor: pointer; text-align: left; transition: border-color var(--t-std) var(--ease), background var(--t-std) var(--ease); }
+  .hero-search:hover { border-color: var(--accent); background: rgba(8, 17, 48, 0.8); }
   .hero-search span { flex: 1; }
-  .hero-search:hover { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent); }
-  .hero-search kbd { font: inherit; font-size: 0.8rem; padding: 0.1rem 0.5rem; border: 1px solid var(--line); border-radius: 4px; }
-  .hero-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.7rem; margin-top: 1.1rem; animation: rise-in 0.8s 1.05s var(--e-enter) both; }
-  .ticker { position: relative; background: var(--qoz); color: #f2e7d7; overflow: hidden; border-top: 1px solid rgba(201, 149, 43, 0.35); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
-  .ticker-track { display: flex; width: max-content; animation: tick 70s linear infinite; }
-  .ticker:hover .ticker-track { animation-play-state: paused; }
+  kbd { font: inherit; font-size: 0.78rem; padding: 0.05rem 0.5rem; border: 1px solid var(--line); border-radius: 4px; }
+  .hero-cta { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 0.9rem; }
+  .btn-ghost { color: var(--ink); border-color: rgba(255, 246, 227, 0.55); background: rgba(8, 17, 48, 0.4); }
+  .ticker { overflow: hidden; border-top: 1px solid var(--line); background: rgba(8, 17, 48, 0.5); }
+  .ticker-track { display: flex; width: max-content; animation: tick 190s linear infinite; }
+  .ticker:hover .ticker-track, .ticker:focus-within .ticker-track { animation-play-state: paused; }
   @keyframes tick { to { transform: translateX(-50%); } }
-  .tk { display: inline-flex; align-items: center; gap: 0.7rem; padding: 0.95rem 0 0.95rem 1.6rem; color: inherit; text-decoration: none; white-space: nowrap; font-weight: 400; }
-  .tk:hover .tk-t { color: var(--kehreba); }
-  .tk-ar { font-family: var(--f-kufi); font-size: 1.15rem; line-height: 1; color: #9be3c4; }
-  .tk-star { width: 10px; height: 10px; margin-left: 0.9rem; background: var(--kehreba); -webkit-mask: var(--ulduz) center / contain no-repeat; mask: var(--ulduz) center / contain no-repeat; opacity: 0.8; }
-  /* Alçaq ekranlar (noutbuk): düymələr ilk ekranda görünsün */
-  @media (min-width: 701px) and (max-height: 880px) {
-    .niche { margin-top: 4.3rem; }
-    .iqra { margin-bottom: 0.8rem; }
-    .hero-date { margin-bottom: 0.6rem; }
-    .hero-title { font-size: clamp(3.2rem, 8vw, 5rem); margin-bottom: 0.9rem; }
-    .hero-lead { font-size: 1.06rem; max-width: 60ch; margin-bottom: 1.1rem; }
-    .hero-search { height: 50px; }
-    .hero-cta { margin-top: 0.8rem; }
-  }
-  @media (max-width: 700px) {
-    .niche { margin-top: 4.6rem; }
-    .niche { --lap: 24cqw; margin-top: 4.4rem; }
-    .niche-in { padding-bottom: 2.4rem; }
-    .hero-cta .btn { flex: 1 1 auto; }
-  }
+  .tk { display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.55rem 0 0.55rem 1.1rem; color: var(--ink); text-decoration: none; white-space: nowrap; font-size: 0.92rem; }
+  .tk:hover { color: var(--accent); }
+  .tk-ar { color: var(--accent); line-height: 1.5; }
+  .tk-star { width: 9px; height: 9px; margin-left: 0.5rem; background: var(--accent-2); -webkit-mask: var(--ulduz) center / contain no-repeat; mask: var(--ulduz) center / contain no-repeat; }
 
-  /* ---------- 2. Bu gün ---------- */
-  .today { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); margin-top: 3rem; border: 1px solid var(--line); background: var(--line); gap: 1px; }
-  .pane { position: relative; padding: 1.5rem 1.5rem 1.6rem; background: var(--surface); overflow: hidden; isolation: isolate; transition: background var(--t-std) var(--ease); }
-  .pane::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--tc); }
-  .pane::after { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--tc) 22%, transparent), transparent 60%); opacity: 0; transition: opacity var(--t-slow) var(--e-calm); }
-  .pane:hover::after, .pane:focus-within::after { opacity: 1; }
-  .p-vird { --tc: var(--kehreba); } .p-cont { --tc: var(--lal); } .p-yol { --tc: var(--zumrud); }
-  .pane-label { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.86rem; font-weight: 450; color: var(--muted); margin: 0 0 0.6rem; }
-  .pane-link { display: block; text-decoration: none; color: var(--ink); }
-  .pane-link::after { content: ''; position: absolute; inset: 0; }
-  .pane-link h2 { font-size: 1.4rem; margin: 0 0 0.35rem; line-height: 1.18; transition: color var(--t-quick) var(--ease); }
+  /* 2. Bu gün */
+  .today-sec { min-height: 100svh; display: flex; align-items: flex-end; padding: 0 0 12svh; }
+  .today { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1rem; }
+  .pane, .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; }
+  .pane { padding: 1.3rem 1.5rem 1.4rem; border-top: 2px solid var(--accent); transition: transform var(--t-slow) var(--e-enter), background var(--t-std) var(--ease); }
+  .pane:hover { transform: translateY(-5px); background: rgba(10, 20, 51, 0.88); }
+  .pane-label { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.8rem; color: var(--accent-2); font-size: 0.92rem; }
+  .pane-link { color: inherit; text-decoration: none; display: block; }
+  .pane-link h2 { font-size: 1.45rem; margin: 0 0 0.4rem; }
+  .pane-link p { margin: 0; color: var(--muted); }
   .pane-link:hover h2 { color: var(--accent); }
-  .pane-link p { margin: 0; color: var(--muted); font-size: 0.93rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
-  /* ---------- Bloklar ---------- */
-  .block { margin-top: 6.5rem; }
-  .block-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-bottom: 2rem; }
-  .block-head h2 { margin: 0; }
-  .more { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 450; text-decoration: none; white-space: nowrap; transition: gap var(--t-std) var(--ease); }
-  .more:hover { gap: 0.7rem; }
+  /* 3–6. Bölmələr: 3D olmayanda adi siyahı, 3D olanda ekrana sancılır */
+  .pin { position: relative; padding: 5rem 0; }
+  .gates, .vols, .events, .recent, .bases { list-style: none; margin: 1.4rem 0; padding: 0; }
+  .gates, .vols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 0.8rem; }
+  .gate a, .vol a { display: flex; flex-direction: column; gap: 0.35rem; height: 100%; padding: 1.1rem 1.3rem; color: var(--ink); text-decoration: none; background: var(--surface); border: 1px solid var(--line); border-radius: 4px; }
+  .g-ad { font-family: var(--f-display); font-size: 1.35rem; font-weight: 600; }
+  .g-more { display: flex; flex-wrap: wrap; gap: 0.1rem 1rem; color: var(--muted); }
+  .g-n { color: var(--accent); }
+  .v-nov { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; font-size: 0.92rem; color: var(--accent-2); }
+  .v-ad { font-family: var(--f-display); font-size: clamp(1.6rem, 3vw, 2.3rem); font-weight: 620; line-height: 1.08; color: #fff; }
+  .v-sitat { font-family: var(--f-text); font-style: italic; font-size: 1.18rem; color: var(--accent); }
+  .v-desc { color: var(--ink); }
+  .v-foot { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 0.8rem; }
+  .v-go { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--accent); font-weight: 560; }
+  .dots { display: none; }
+  .events { display: flex; gap: 1.6rem; overflow-x: auto; padding-bottom: 1rem; }
+  .ev { flex: 0 0 13rem; display: flex; flex-direction: column; gap: 0.2rem; padding-top: 0.8rem; border-top: 2px solid var(--accent); }
+  .e-year { font-family: var(--f-display); font-weight: 620; font-size: 2rem; line-height: 1; color: #fff; }
+  .e-hijri { color: var(--accent); }
+  .chain { display: none; }
+  .yol-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 0.5rem 2rem; }
 
-  /* ---------- 3. Rəf: cild kürəkləri ---------- */
-  .spines { list-style: none; padding: 0; margin: 0 auto; display: flex; gap: 6px; height: clamp(28rem, 62vh, 34rem); }
-  .spine {
-    --bg: var(--cild-siyer-bg); --ink: var(--cild-siyer-ink); --acc: var(--cild-siyer-acc);
-    flex: 0 0 5.2rem; min-width: 0; transition: flex-grow 720ms var(--e-calm), flex-basis 720ms var(--e-calm);
-  }
-  .spine.is-open { flex: 1 0 5.2rem; }
-  .sp-cahiliyye { --bg: var(--cild-cahiliyye-bg); --ink: var(--cild-cahiliyye-ink); --acc: var(--cild-cahiliyye-acc); }
-  .sp-felsefe { --bg: var(--cild-felsefe-bg); --ink: var(--cild-felsefe-ink); --acc: var(--cild-felsefe-acc); }
-  .sp-tefsir { --bg: var(--cild-tefsir-bg); --ink: var(--cild-tefsir-ink); --acc: var(--cild-tefsir-acc); }
-  .sp-exlaq { --bg: var(--cild-exlaq-bg); --ink: var(--cild-exlaq-ink); --acc: var(--cild-exlaq-acc); }
-  .sp-nubuvvet { --bg: var(--cild-nubuvvet-bg); --ink: var(--cild-nubuvvet-ink); --acc: var(--cild-nubuvvet-acc); }
-  .sp-kitab { --bg: var(--cild-kitab-bg); --ink: var(--cild-kitab-ink); --acc: var(--cild-kitab-acc); }
-  .sp-link { position: relative; display: flex; height: 100%; background: var(--bg); color: var(--ink); text-decoration: none; overflow: hidden; border-radius: 3px 10px 10px 3px; isolation: isolate; box-shadow: inset 6px 0 0 rgba(0, 0, 0, 0.25), inset -1px 0 0 rgba(255, 255, 255, 0.08); }
-  .sp-link::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--acc); opacity: 0.09; -webkit-mask: var(--naxis) 0 0 / 52px 52px; mask: var(--naxis) 0 0 / 52px 52px; }
-  .sp-back { flex: 0 0 5.2rem; display: flex; flex-direction: column; align-items: center; gap: 0.8rem; padding: 0.9rem 0; border-right: 1px solid color-mix(in srgb, var(--acc) 30%, transparent); }
-  .sp-band { flex: none; width: 100%; height: 18px; background: var(--acc); opacity: 0.85; -webkit-mask: var(--ulduz) center / 14px 14px repeat-x; mask: var(--ulduz) center / 14px 14px repeat-x; }
-  .sp-title { flex: 1; min-height: 0; writing-mode: vertical-rl; transform: rotate(180deg); font-family: var(--f-display); font-weight: 600; font-size: 1.32rem; line-height: 1.05; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .sp-mini { width: 2.6rem; color: var(--acc); }
-  .sp-mini :global(.mohur) { --m0: var(--acc); --m1: var(--ink); --m2: var(--acc); }
-  .sp-cover { position: relative; flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); align-items: center; gap: 1.5rem; padding: clamp(1.4rem, 3vw, 2.6rem); opacity: 0; transform: translateX(-24px); transition: opacity 420ms var(--e-calm), transform 620ms var(--e-enter); }
-  .is-open .sp-cover { opacity: 1; transform: none; transition-delay: 160ms; }
-  .sp-corner { position: absolute; width: 4.5rem; height: 4.5rem; border: 1px solid color-mix(in srgb, var(--acc) 55%, transparent); }
-  .sp-corner::after { content: ''; position: absolute; inset: 6px; border: 1px solid color-mix(in srgb, var(--acc) 30%, transparent); }
-  .c1 { top: 1rem; left: 1rem; border-right: 0; border-bottom: 0; }
-  .c2 { bottom: 1rem; right: 1rem; border-left: 0; border-top: 0; }
-  .sp-medal { color: var(--acc); width: min(100%, 16rem); justify-self: center; }
-  .sp-medal :global(.mohur) { --m0: var(--acc); --m1: var(--ink); --m2: color-mix(in srgb, var(--acc) 60%, var(--bg)); transition: transform 1.4s var(--e-enter); }
-  .sp-link:hover .sp-medal :global(.mohur) { transform: rotate(22.5deg); }
-  .sp-body { display: flex; flex-direction: column; gap: 0.55rem; min-width: 0; }
-  .sp-nov { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.6rem; font-size: 0.86rem; font-weight: 450; color: var(--acc); }
-  .sp-nov span + span::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 0.6rem; background: currentColor; -webkit-mask: var(--ulduz) center / contain no-repeat; mask: var(--ulduz) center / contain no-repeat; vertical-align: 0.1em; }
-  .sp-name { font-family: var(--f-display); font-size: clamp(1.7rem, 3.2vw, 2.7rem); font-weight: 640; line-height: 1.04; }
-  .sp-sitat { font-family: var(--f-text); font-style: italic; font-size: 1.15rem; color: var(--acc); }
-  .sp-desc { opacity: 0.84; max-width: 42ch; font-size: 0.97rem; }
-  .sp-foot { margin-top: 0.8rem; padding-top: 1rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; border-top: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); }
-  .sp-stat { font-size: 0.9rem; opacity: 0.85; }
-  .sp-go { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 500; padding: 0.5rem 1rem; border-radius: var(--bevel); background: var(--acc); color: var(--bg); transition: gap var(--t-std) var(--ease); }
-  @supports (corner-shape: bevel) { .sp-go { corner-shape: bevel; } }
-  .sp-link:hover .sp-go { gap: 0.8rem; }
-  .is-open .sp-back { border-right-color: color-mix(in srgb, var(--acc) 45%, transparent); }
-  @media (max-width: 900px) {
-    .spines { flex-direction: column; height: auto; gap: 8px; }
-    .spine, .spine.is-open { flex: none; }
-    .sp-link { flex-direction: column; border-radius: 10px 10px 3px 3px; box-shadow: inset 0 6px 0 rgba(0, 0, 0, 0.22); }
-    .sp-back { flex: none; flex-direction: row; padding: 0.8rem 1rem; gap: 0.8rem; border-right: 0; border-bottom: 1px solid color-mix(in srgb, var(--acc) 30%, transparent); }
-    .sp-band { width: 2.2rem; height: 14px; }
-    .sp-title { writing-mode: horizontal-tb; transform: none; font-size: 1.15rem; flex: 1; white-space: normal; }
-    .sp-mini { width: 2rem; order: -1; }
-    .sp-cover { opacity: 1; transform: none; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 1rem; padding: 1.2rem; }
-    .sp-name { display: none; }
-    .sp-corner { display: none; }
-  }
-  @media (max-width: 520px) {
-    .sp-cover { grid-template-columns: 1fr; }
-    .sp-medal { width: 6rem; justify-self: start; }
-    .sp-desc { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-  }
+  :global(.has-3d) .pin { height: calc(100svh + var(--n) * var(--u)); padding: 0; }
+  :global(.has-3d) .pin-in { position: sticky; top: 0; height: 100svh; overflow: hidden; display: flex; align-items: center; }
+  :global(.has-3d) .pin-in::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, rgba(10, 20, 51, 0.93), rgba(10, 20, 51, 0.8) 30%, transparent 58%); }
+  :global(.has-3d) .col { padding: 5rem 0 1.5rem; }
+  :global(.has-3d) .col > * { max-width: 25rem; }
+  :global(.has-3d) .gates { display: block; margin: 1.1rem 0; }
+  :global(.has-3d) .gate { border-bottom: 1px solid var(--line); }
+  :global(.has-3d) .gate a { position: relative; display: block; height: auto; padding: 0.5rem 0; background: none; border: 0; }
+  :global(.has-3d) .g-ad { font-size: 1.16rem; display: block; color: #dfe5f7; transition: font-size var(--t-std) var(--ease), color var(--t-std) var(--ease); }
+  :global(.has-3d) .gate a:hover .g-ad { color: var(--accent); }
+  :global(.has-3d) .g-more { display: grid; grid-template-rows: 0fr; grid-template-columns: auto 1fr; opacity: 0; max-height: 0; overflow: hidden; transition: max-height var(--t-slow) var(--e-enter), opacity var(--t-std) var(--ease); }
+  :global(.has-3d) .gate.is-on .g-ad { font-size: 1.85rem; color: #fff; }
+  :global(.has-3d) .gate.is-on .g-more { max-height: 4rem; opacity: 1; grid-template-rows: 1fr; color: var(--ink); }
 
-  /* ---------- 4. Səkkiz qapı: səkkiz qapılı binanın fasadı ----------
-     Qapı tayları içəri açılır (3D), içəridən mövzunun şüşə rəngində işıq gəlir.
-     Siçanla: üstünə gələndə açılır. Toxunuşlu ekranda: bölmə görünəndə növbə ilə açılır. */
-  .gates-block { --darch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 160' preserveAspectRatio='none'%3E%3Cpath d='M0 160V62C0 32 24 11 50 0C76 11 100 32 100 62V160Z'/%3E%3C/svg%3E"); }
-  .gates-lead { max-width: 54ch; margin: 0.7rem 0 0; color: var(--muted); font-size: 1.02rem; text-wrap: pretty; }
-  .facade { position: relative; margin-top: 2.4rem; padding: 3.8rem clamp(0.9rem, 2.6vw, 2.2rem) 1.5rem; background: var(--qoz); color: #f2e7d7; border-radius: 0 0 var(--r-s) var(--r-s); isolation: isolate; }
-  .facade::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--zer); opacity: 0.07; -webkit-mask: var(--naxis) center / 64px 64px; mask: var(--naxis) center / 64px 64px; }
-  .facade::after { content: ''; position: absolute; left: 0; right: 0; top: -13px; height: 13px; background: var(--qoz); -webkit-mask: var(--taq) 0 0 / 40px 13px repeat-x; mask: var(--taq) 0 0 / 40px 13px repeat-x; }
-  .doors { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3.4rem clamp(0.7rem, 1.7vw, 1.5rem); }
-  .door { --gk: var(--accent); --open: 0deg; display: flex; flex-direction: column; align-items: center; gap: 0.75rem; color: inherit; text-decoration: none; outline-offset: 6px; }
-  .d-portal { position: relative; width: 100%; aspect-ratio: 100 / 160; }
-  .d-portal::before { content: ''; position: absolute; inset: -5px -5px 0; background: linear-gradient(180deg, #e3b65a, var(--zer) 40%, #7d5a1c); -webkit-mask: var(--darch) center / 100% 100% no-repeat; mask: var(--darch) center / 100% 100% no-repeat; }
-  .d-alem { position: absolute; left: 50%; bottom: calc(100% + 4px); width: 18px; height: auto; translate: -50% 0; fill: var(--zer); overflow: visible; }
-  .da-rod { fill: none; stroke: var(--zer); stroke-width: 1.6; }
-  .da-star { fill: #e8576b; transform-box: fill-box; transform-origin: center; transition: transform 700ms var(--e-enter); }
-  .door:hover .da-star, .door:focus-visible .da-star { transform: rotate(90deg) scale(1.3); }
-  .d-frame { position: absolute; inset: 0; perspective: 560px; background: #0c0705; -webkit-mask: var(--darch) center / 100% 100% no-repeat; mask: var(--darch) center / 100% 100% no-repeat; }
-  /* İçəri: mövzunun rəngində işıqlı otaq */
-  .d-in {
-    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35rem; padding: 38% 19% 14%; text-align: center;
-    background: radial-gradient(85% 62% at 50% 66%, color-mix(in srgb, var(--gk) 55%, #fff3d6) 0%, color-mix(in srgb, var(--gk) 78%, #000) 58%, #0c0705 100%);
-  }
-  .d-desc { font-family: var(--f-display); font-weight: 600; font-size: clamp(0.84rem, 1.05vw, 1rem); line-height: 1.2; color: #fff; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45); translate: 0 8px; opacity: 0.4; transition: translate 600ms var(--e-enter), opacity 600ms var(--e-calm); }
-  .d-n { font-size: 0.76rem; font-weight: 500; color: #ffe7a8; translate: 0 8px; opacity: 0.4; transition: translate 600ms 60ms var(--e-enter), opacity 600ms 60ms var(--e-calm); }
-  /* Qapı tayları: qoz ağacı, içində zərli şəbəkə */
-  .d-leaf { position: absolute; top: 0; bottom: 0; width: 50%; background: linear-gradient(90deg, #3a261a, #2e1e14); transition: transform 820ms var(--e-calm); transition-delay: var(--dl, 0ms); will-change: transform; }
-  .d-leaf::before { content: ''; position: absolute; inset: 40% 16% 9%; border: 1px solid rgba(201, 149, 43, 0.55); background: var(--zer); opacity: 0.5; -webkit-mask: var(--naxis) center / 22px 22px; mask: var(--naxis) center / 22px 22px; }
-  .d-leaf::after { content: ''; position: absolute; inset: 40% 16% 9%; border: 1px solid rgba(201, 149, 43, 0.5); }
-  .d-l { left: 0; transform-origin: left center; transform: rotateY(var(--open)); box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.6); }
-  .d-r { right: 0; transform-origin: right center; transform: rotateY(calc(-1 * var(--open))); box-shadow: inset 1px 0 0 rgba(255, 220, 150, 0.08); }
-  .d-knob { position: absolute; top: 58%; width: 5px; height: 5px; border-radius: 50%; background: #e3b65a; box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.35); }
-  .d-l .d-knob { right: 9%; } .d-r .d-knob { left: 9%; }
-  .d-plaque { position: relative; font-family: var(--f-display); font-weight: 620; font-size: clamp(0.95rem, 1.3vw, 1.12rem); line-height: 1.15; text-align: center; color: #fff7ea; padding-bottom: 0.45rem; transition: color var(--t-std) var(--ease); }
-  .d-plaque::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 1.4rem; height: 2px; translate: -50% 0; background: var(--gk); transition: width 500ms var(--e-enter); }
-  /* Görünəndə qapılar azca aralanır: arxadan işıq zolağı görünür */
-  .facade.is-in .door { --open: 15deg; }
-  .facade.is-in .d-leaf { --dl: calc(var(--i) * 60ms); }
-  /* Açıq qapı */
-  .facade .door:hover, .facade .door:focus-visible { --open: 80deg; }
-  .door:hover .d-leaf, .door:focus-visible .d-leaf { --dl: 0ms; transition-timing-function: var(--e-enter); }
-  .door:hover .d-desc, .door:focus-visible .d-desc, .door:hover .d-n, .door:focus-visible .d-n { translate: 0 0; opacity: 1; }
-  .door:hover .d-plaque, .door:focus-visible .d-plaque { color: var(--kehreba); }
-  .door:hover .d-plaque::after, .door:focus-visible .d-plaque::after { width: 70%; }
-  .gate-siyer { --gk: var(--k-siyer); } .gate-felsefe { --gk: var(--k-felsefe); } .gate-fiqh { --gk: var(--k-fiqh); } .gate-tefsir { --gk: var(--k-tefsir); }
-  .gate-hedis { --gk: var(--k-hedis); } .gate-tarix { --gk: var(--k-tarix); } .gate-exlaq { --gk: var(--k-exlaq); } .gate-eqide { --gk: var(--k-eqide); }
-  /* Toxunuşlu ekran: siçan yoxdur, qapılar bölmə görünəndə növbə ilə açılır */
-  @media (hover: none) {
-    .facade.is-in .door { --open: 80deg; }
-    .facade.is-in .d-leaf { --dl: calc(240ms + var(--i) * 70ms); transition-duration: 1s; transition-timing-function: var(--e-enter); }
-    .facade.is-in .d-desc, .facade.is-in .d-n { translate: 0 0; opacity: 1; transition-delay: calc(500ms + var(--i) * 70ms); }
-  }
-  /* Az hərəkət: qapılar əvvəldən açıqdır */
-  .facade.is-static .door { --open: 80deg; }
-  .facade.is-static .d-desc, .facade.is-static .d-n { translate: 0 0; opacity: 1; }
-  @media (max-width: 1100px) {
-    .doors { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 3.8rem; }
-    .d-desc { font-size: 0.95rem; }
-  }
-  /* Telefon: 8 qapının hamısı bir ekranda (4 x 2); içəridə yalnız yazı sayı */
-  @media (max-width: 560px) {
-    .facade { padding: 2.9rem 0.9rem 1.1rem; }
-    .doors { row-gap: 2.9rem; column-gap: 0.75rem; }
-    .d-alem { width: 13px; bottom: calc(100% + 3px); }
-    .d-portal::before { inset: -3px -3px 0; }
-    .d-desc { display: none; }
-    .d-in { padding: 40% 8% 12%; }
-    .d-n { font-size: 0.68rem; line-height: 1.2; }
-    .d-leaf::before, .d-leaf::after { inset: 42% 14% 8%; }
-    .d-knob { width: 4px; height: 4px; }
-    .door { gap: 0.55rem; }
-    .d-plaque { font-size: 0.84rem; padding-bottom: 0.35rem; }
-  }
+  :global(.has-3d) .vols { display: grid; grid-template-columns: 1fr; margin: 1.2rem 0; }
+  :global(.has-3d) .vol { grid-area: 1 / 1; opacity: 0; visibility: visible; transform: translateY(18px); pointer-events: none; transition: opacity 220ms var(--e-exit), transform 220ms var(--e-exit); }
+  :global(.has-3d) .vol.is-on { opacity: 1; transform: none; pointer-events: auto; transition: opacity 460ms 160ms var(--e-calm), transform 560ms 160ms var(--e-enter); }
+  :global(.has-3d) .vol a { padding: 0; background: none; border: 0; gap: 0.6rem; }
+  :global(.has-3d) .v-foot { margin-top: 0.4rem; }
+  :global(.has-3d) .dots { display: flex; margin-left: -0.55rem; }
+  .dots button { flex: 0 0 auto; width: 32px; height: 44px; display: grid; place-items: center; border: 0; background: none; cursor: pointer; padding: 0; }
+  .dots span { width: 10px; height: 10px; background: rgba(255, 246, 227, 0.5); -webkit-mask: var(--ulduz) center / contain no-repeat; mask: var(--ulduz) center / contain no-repeat; transition: transform var(--t-std) var(--e-enter), background var(--t-std) var(--ease); }
+  .dots button:hover span, .dots button.is-on span { background: var(--accent); transform: scale(1.7); }
 
-  /* ---------- 5. Nur ---------- */
-  .nur { --p: 0; position: relative; margin-top: 7rem; padding: 4rem 0 5rem; background: var(--qoz); color: #f2e7d7; overflow: hidden; isolation: isolate; }
-  .nur::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--kehreba); opacity: 0.06; -webkit-mask: var(--naxis) center / 96px 96px; mask: var(--naxis) center / 96px 96px; }
-  .nur::after { content: ''; position: absolute; left: 50%; top: 10rem; width: 70rem; height: 46rem; translate: -50% 0; z-index: -1; background: radial-gradient(closest-side, rgba(255, 220, 140, calc(0.08 + var(--p) * 0.16)), transparent 70%); }
-  .nur-in { text-align: center; display: flex; flex-direction: column; align-items: center; }
-  .lamp { width: 9.5rem; margin: 0 auto 1.2rem; overflow: visible; }
-  .lamp-glow { opacity: calc(0.35 + var(--p) * 0.65); transform-box: fill-box; transform-origin: center; transform: scale(calc(0.8 + var(--p) * 0.4)); }
-  .lamp-chain circle, .lamp-chain path { fill: none; stroke: var(--zer); stroke-width: 1.4; }
-  .lamp-g { fill: url(#lamp-glass); stroke: var(--zer); stroke-width: 1.6; }
-  .lamp-band { fill: none; stroke: var(--zer); stroke-width: 1; opacity: 0.8; }
-  .lamp-dots circle { fill: var(--lal); opacity: 0.85; }
-  .lamp-flame { fill: #fff3d6; filter: drop-shadow(0 0 6px #ffcf6a); transform-box: fill-box; transform-origin: center bottom; animation: flame 3.2s var(--e-calm) infinite alternate; }
-  @keyframes flame { 0% { transform: scale(1, 1); } 50% { transform: scale(0.94, 1.08); } 100% { transform: scale(1.04, 0.96); } }
-  .nur .eyebrow { color: var(--kehreba); justify-content: center; }
-  .nur-ar {
-    --q: 0;
-    font-size: clamp(1.6rem, 3.6vw, 2.7rem); line-height: 2.15; max-width: 54rem; margin: 0.4rem auto 1.6rem;
-    color: transparent; background: linear-gradient(270deg, #7a6450 0%, #7a6450 calc(var(--q) * 100% - 18%), #fff6dc calc(var(--q) * 100% - 4%), var(--kehreba) calc(var(--q) * 100%), #7a6450 calc(var(--q) * 100% + 14%), #7a6450 100%);
-    -webkit-background-clip: text; background-clip: text;
+  /* 5. Nur */
+  .nur-in { text-align: center; }
+  .nur .eyebrow { justify-content: center; }
+  .nur-ar { font-size: clamp(1.35rem, 2.7vw, 2.35rem); line-height: 2; color: #fff; max-width: 46rem; margin: 0 auto 1rem; text-wrap: balance; }
+  .nur-az { font-family: var(--f-text); font-size: clamp(1rem, 1.4vw, 1.2rem); line-height: 1.6; max-width: 46rem; margin: 0 auto 1rem; }
+  .nur-cap { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.86rem; color: var(--muted); margin: 0; }
+  :global(.has-3d) .nur .pin-in::before { background: radial-gradient(54% 62% at 50% 52%, rgba(6, 12, 36, 0.94), rgba(6, 12, 36, 0.86) 58%, transparent); }
+  :global(.has-3d) .nur-in { padding: 4.5rem 0 1rem; }
+
+  /* 6. Zaman yolu */
+  :global(.has-3d) .yol .pin-in { align-items: flex-end; }
+  :global(.has-3d) .yol .pin-in::before { background: linear-gradient(0deg, rgba(8, 16, 46, 0.92), rgba(8, 16, 46, 0.66) 26%, transparent 48%); }
+  :global(.has-3d) .yol-in { padding-bottom: 3rem; }
+  :global(.has-3d) .events { display: grid; overflow: visible; margin: 0.4rem 0 1rem; padding: 0; }
+  :global(.has-3d) .ev { grid-area: 1 / 1; display: grid; grid-template-columns: auto 1fr; gap: 0 1.4rem; align-items: center; align-content: end; padding: 0; border: 0; opacity: 0; transform: scale(0.94); transform-origin: left bottom; transition: opacity 160ms var(--e-exit), transform 160ms var(--e-exit); }
+  :global(.has-3d) .ev.is-on { opacity: 1; transform: none; transition: opacity 300ms 90ms var(--e-calm), transform 420ms 90ms var(--e-enter); }
+  :global(.has-3d) .e-year { font-size: clamp(3.4rem, 9vw, 7rem); grid-row: 1 / 3; letter-spacing: -0.03em; }
+  :global(.has-3d) .e-hijri { align-self: end; }
+  :global(.has-3d) .e-title { font-size: clamp(1.1rem, 2vw, 1.6rem); line-height: 1.25; align-self: start; max-width: 34ch; }
+  :global(.has-3d) .e-year + .e-title { grid-row: 1 / 3; align-self: center; }
+  :global(.has-3d) .chain { display: block; height: 2px; background: var(--line); }
+  .chain span { display: block; height: 100%; background: var(--accent); transform: scaleX(var(--chain, 0)); transform-origin: left; transition: transform 400ms var(--ease); }
+
+  /* 7. Bağ */
+  .bag { position: relative; padding: 14svh 0 11rem; min-height: 100svh; }
+  .bag-in { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1.4rem; }
+  .panel { padding: 1.8rem 1.8rem 1.4rem; }
+  .panel h2 { font-size: clamp(1.7rem, 3vw, 2.2rem); }
+  :global(.has-3d) .bag-in { display: block; }
+  :global(.has-3d) .bag .panel { max-width: 31rem; }
+  :global(.has-3d) .bag .panel + .panel { margin-top: 26svh; }
+  .recent { margin: 0.6rem 0 0; }
+  .recent li + li { border-top: 1px solid var(--line); }
+  .recent a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 0; color: var(--ink); text-decoration: none; }
+  .recent a :global(svg) { flex: none; color: var(--accent); transition: transform var(--t-std) var(--e-enter); }
+  .recent a:hover :global(svg) { transform: translateX(5px); }
+  .recent a:hover .r-title { color: var(--accent); }
+  .r-main { display: flex; flex-direction: column; gap: 0.15rem; }
+  .r-title { font-family: var(--f-display); font-weight: 580; font-size: 1.15rem; line-height: 1.25; }
+  .r-meta { display: flex; gap: 0.9rem; font-size: 0.86rem; color: var(--muted); }
+  .bases { display: grid; grid-template-columns: 1fr 1fr; margin: 0.8rem 0 1.2rem; }
+  .bases a { display: flex; flex-direction: column; padding: 0.7rem 0; color: var(--ink); text-decoration: none; }
+  .bases strong { font-family: var(--f-display); font-size: 2.7rem; line-height: 1; font-weight: 620; color: #fff; }
+  .bases a:hover strong { color: var(--accent); }
+  .bases span { color: var(--muted); }
+  .flash-cta { display: flex; gap: 1rem; align-items: flex-start; padding: 1rem 0 0.4rem; border-top: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+  .flash-cta :global(svg) { flex: none; color: var(--accent); margin-top: 0.15rem; }
+  .flash-cta span span { display: block; color: var(--muted); font-size: 0.93rem; }
+  .flash-cta strong { display: block; font-weight: 560; }
+  .flash-cta:hover strong { color: var(--accent); }
+
+  @media (max-aspect-ratio: 95/100) {
+    .hero::before { background: linear-gradient(180deg, rgba(13, 26, 74, 0.78), rgba(13, 26, 74, 0.2) 34%, transparent 44%, rgba(13, 26, 74, 0.3) 52%, rgba(10, 20, 60, 0.9) 68%); }
+    .hero-in { justify-content: space-between; padding: 5rem 0 1.2rem; }
+    .iqra { padding: 0; }
+    .iqra::after { display: none; }
+    .iqra-ar { font-size: 1.55rem; line-height: 1.8; }
+    .iqra-az { font-size: 1.05rem; margin: 0.1rem 0; }
+    .iqra figcaption { font-size: 0.74rem; }
+    :global(.has-3d) .hero-main, :global(.still-3d) .hero-main { padding-top: 22svh; }
+    .hero-title { font-size: clamp(2.9rem, 14vw, 4.6rem); margin-bottom: 0.5rem; }
+    .hero-lead { font-size: 0.97rem; margin-bottom: 0.8rem; }
+    .today-sec { padding-bottom: 7rem; }
+    :global(.has-3d) .pin-in { align-items: flex-end; }
+    :global(.has-3d) .pin-in::before { background: linear-gradient(0deg, rgba(10, 20, 51, 0.97), rgba(10, 20, 51, 0.93) 50%, rgba(10, 20, 51, 0.72) 59%, transparent 68%); }
+    :global(.has-3d) .col { padding: 0 0 6.2rem; }
+    :global(.has-3d) .col > * { max-width: none; }
+    :global(.has-3d) .col .lead { font-size: 0.93rem; line-height: 1.45; margin-bottom: 0.5rem; }
+    :global(.has-3d) .col h2 { font-size: 1.6rem; margin-bottom: 0.4rem; }
+    :global(.has-3d) .col .eyebrow { margin-bottom: 0.2rem; }
+    :global(.has-3d) .gates { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.2rem; margin: 0; padding-top: 3.6rem; }
+    :global(.has-3d) .gate { border-bottom: 0; border-top: 1px solid var(--line); }
+    :global(.has-3d) .gate a { position: static; padding: 0.55rem 0; min-height: 44px; }
+    :global(.has-3d) .g-ad, :global(.has-3d) .gate.is-on .g-ad { font-size: 1.05rem; }
+    :global(.has-3d) .gate.is-on .g-ad { color: var(--accent); }
+    :global(.has-3d) .g-more { position: absolute; left: 0; right: 0; top: 0.4rem; font-size: 1.08rem; }
+    :global(.has-3d) [data-stage='ref'] .pin-in::before { background: linear-gradient(180deg, rgba(10, 20, 51, 0.92) 17%, transparent 28%, transparent 60%, rgba(10, 20, 51, 0.9)); }
+    :global(.has-3d) [data-stage='ref'] .col { height: 100%; display: flex; flex-direction: column; padding-top: 5rem; }
+    :global(.has-3d) .vols { flex: 1; margin: 0; align-items: end; }
+    :global(.has-3d) .vol a { padding: 0.9rem 1rem 0.8rem; background: rgba(10, 20, 51, 0.9); border: 1px solid var(--line); border-top: 2px solid var(--accent); gap: 0.35rem; }
+    :global(.has-3d) .dots { justify-content: center; }
+    :global(.has-3d) .yol .pin-in::before { background: linear-gradient(0deg, rgba(8, 16, 46, 0.95), rgba(8, 16, 46, 0.9) 42%, rgba(8, 16, 46, 0.6) 52%, transparent 62%); }
+    :global(.has-3d) .bag .panel + .panel { margin-top: 62svh; }
+    :global(.has-3d) .v-desc { font-size: 0.95rem; line-height: 1.5; }
+    :global(.has-3d) .v-sitat { font-size: 1.05rem; }
+    :global(.has-3d) .nur .pin-in { align-items: center; }
+    :global(.has-3d) .nur .pin-in::before { background: rgba(6, 12, 36, 0.74); }
+    .nur-ar { font-size: clamp(1.08rem, 4.7vw, 1.7rem); line-height: 1.85; margin-bottom: 0.6rem; }
+    .nur-az { font-size: 0.93rem; line-height: 1.5; }
+    :global(.has-3d) .nur-in { padding: 4rem 0 5.4rem; }
+    :global(.has-3d) .yol-in { padding-bottom: 7rem; }
+    :global(.has-3d) .ev { grid-template-columns: 1fr; gap: 0.1rem; }
+    :global(.has-3d) .e-year, :global(.has-3d) .e-year + .e-title { grid-row: auto; }
+    :global(.has-3d) .e-title { min-height: 2.6em; }
+    :global(.has-3d) .bag { padding-top: 56svh; }
   }
-  .nur-ar.is-static { color: #f5e9c9; background: none; }
-  .nur-az { max-width: 62ch; margin: 0 auto 1.6rem; font-family: var(--f-text); font-size: 1.12rem; line-height: 1.7; color: #dccbb6; }
-  .nur-cap { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; font-size: 0.88rem; color: #a8957f; margin: 0; }
-  .nur-cap a { color: var(--kehreba); font-weight: 450; }
-
-  /* ---------- 6. Zəncir: zaman xətti ---------- */
-  .chain { position: relative; }
-  .chain-line { position: absolute; left: 0; right: 0; top: 19px; height: 8px; background: var(--line); -webkit-mask-repeat: repeat-x; mask-repeat: repeat-x; -webkit-mask-size: 14px 8px; mask-size: 14px 8px; -webkit-mask-position: 0 center; mask-position: 0 center;
-    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 8' fill='none' stroke='black' stroke-width='1.3'%3E%3Cpath d='M1 4L7 1L13 4L7 7Z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 8' fill='none' stroke='black' stroke-width='1.3'%3E%3Cpath d='M1 4L7 1L13 4L7 7Z'/%3E%3C/svg%3E"); }
-  .chain-line span { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(var(--chain, 1)); }
-  .strip { list-style: none; margin: 0; padding: 0 0 0.5rem; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(13.5rem, 1fr); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; }
-  .strip:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; border-radius: var(--r-s); }
-  .strip li { position: relative; scroll-snap-align: start; padding: 3.4rem 1.4rem 0 0; }
-  .st-node { position: absolute; top: 9px; left: 0; width: 28px; height: 28px; background: var(--bg); }
-  .st-node::before { content: ''; position: absolute; inset: 0; background: var(--accent-2); -webkit-mask: var(--ulduz) center / contain no-repeat; mask: var(--ulduz) center / contain no-repeat; transition: transform var(--t-slow) var(--e-enter), background var(--t-std) var(--ease); }
-  .strip li:hover .st-node::before { transform: rotate(45deg) scale(1.15); background: var(--kehreba); }
-  .st-year { display: block; font-family: var(--f-display); font-size: 2.4rem; font-weight: 600; line-height: 1; color: var(--ink); }
-  .st-hijri { display: block; font-size: 0.84rem; color: var(--accent-2); font-weight: 450; margin-top: 0.35rem; }
-  .st-title { display: block; margin-top: 0.6rem; color: var(--muted); max-width: 24ch; }
-
-  /* ---------- 7. Son əlavələr və bazalar ---------- */
-  .two { display: grid; grid-template-columns: 1.25fr 1fr; gap: 3.5rem; }
-  .recent { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
-  .recent a { display: flex; align-items: center; gap: 1.1rem; padding: 1rem 0.3rem; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--ink); transition: padding var(--t-std) var(--e-enter), background var(--t-std) var(--ease); }
-  .recent a:hover { padding-left: 0.9rem; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 8%, transparent), transparent); }
-  .recent a > :global(svg) { color: var(--muted); flex: none; transition: transform var(--t-std) var(--e-enter), color var(--t-std) var(--ease); }
-  .recent a:hover > :global(svg) { transform: translateX(4px); color: var(--accent); }
-  /* Ayə sonu nişanı kimi rozet içində sıra */
-  .r-no { position: relative; flex: none; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; font-family: var(--f-display); font-size: 0.95rem; font-weight: 600; color: var(--accent-2); }
-  .r-no::before { content: ''; position: absolute; inset: 0; background: currentColor; opacity: 0.9; -webkit-mask: var(--xatem) center / contain no-repeat; mask: var(--xatem) center / contain no-repeat; }
-  .r-no span { position: relative; background: var(--bg); border-radius: 50%; width: 1.3rem; height: 1.3rem; display: grid; place-items: center; line-height: 1; }
-  .r-main { flex: 1; display: flex; flex-direction: column; }
-  .r-title { font-weight: 500; font-size: 1.06rem; line-height: 1.3; }
-  .r-meta { font-size: 0.85rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 0.2rem 0.55rem; align-items: center; }
-  .r-meta span + span::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 0.55rem; background: var(--line); -webkit-mask: var(--ulduz) center / contain no-repeat; mask: var(--ulduz) center / contain no-repeat; vertical-align: 0.1em; background-color: var(--muted); opacity: 0.6; }
-  .bases { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); }
-  .bases a { display: flex; flex-direction: column; gap: 0.15rem; padding: 1.2rem 1.3rem; background: var(--surface); text-decoration: none; color: var(--muted); height: 100%; transition: background var(--t-std) var(--ease); }
-  .bases a:hover { background: var(--bg); }
-  .bases strong { font-family: var(--f-display); font-size: 2.7rem; font-weight: 640; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
-  .b-lugat strong { color: var(--accent); } .b-sexs strong { color: var(--accent-2); } .b-yer strong { color: var(--hi); } .b-hadise strong { color: var(--k-eqide); }
-  :global([data-theme='gece']) .b-hadise strong { color: #8fa8ff; }
-  .bases span { font-size: 0.9rem; }
-  .flash-cta { display: flex; align-items: center; gap: 1rem; margin-top: 0.9rem; padding: 1.1rem 1.25rem; border-radius: var(--r-s); background: var(--qoz); color: #dccbb6; text-decoration: none; transition: transform var(--t-std) var(--e-enter); }
-  .flash-cta:hover { transform: translateY(-3px); }
-  .flash-cta > :global(svg) { color: var(--kehreba); flex: none; }
-  .flash-cta strong { display: block; color: #fff7ea; font-weight: 500; }
-  .flash-cta span span { font-size: 0.88rem; }
-  @media (max-width: 860px) { .two { grid-template-columns: 1fr; gap: 3rem; } }
+  @media (max-height: 740px) and (min-aspect-ratio: 95/100) {
+    .iqra-ar { font-size: 1.6rem; line-height: 1.75; } .hero-title { font-size: 3.6rem; } .hero-in { padding-top: 5rem; gap: 1rem; }
+    :global(.has-3d) .gate a { padding: 0.28rem 0; } :global(.has-3d) .gate.is-on .g-ad { font-size: 1.4rem; } :global(.has-3d) .col .lead { font-size: 0.92rem; }
+  }
+</style>
+<style is:global>
+  /* Səmanın üstündə başlıq zolağı: tünd göy şüşə */
+  body:has(.world) .site-header { color: #fff6e3; --ink: #fff6e3; --muted: #d5dcf2; --line: rgba(255, 246, 227, 0.25); --surface: rgba(255, 246, 227, 0.1); --accent: #f4c869; }
+  body:has(.world) .site-header.is-scrolled { background: rgba(10, 20, 51, 0.82); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  body:has(.world) .site-footer { z-index: 1; }
 </style>

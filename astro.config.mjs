@@ -3,9 +3,9 @@ import sitemap from '@astrojs/sitemap';
 import remarkDirective from 'remark-directive';
 import remarkIslami from './plugins/remark-islami.mjs';
 
-// GitHub Pages ünvanı: https://islamicresearcher.github.io/Islami-bilik/
+// GitHub Pages ünvanı: https://islamicresearcher.github.io/Islami-bilik-3d/
 // `base` repo adının dəqiq yazılışı ilə eyni olmalıdır.
-const base = '/Islami-bilik';
+const base = '/Islami-bilik-3d';
 
 export default defineConfig({
   site: 'https://islamicresearcher.github.io',

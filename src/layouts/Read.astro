@@ -88,7 +88,7 @@ const vt = path.replace(/\/+$/, '').split('/').pop()!.replace(/[^a-z0-9-]/gi, '-
   @media (max-width: 520px) { .tb { width: 5px; height: 5px; } .tb-ara { width: 4px; height: 9px; } }
 
   /* ---------- Sərlövhə: cildin rəngi, möhür və tağ haşiyəsi ---------- */
-  .read-band { --rb: var(--qoz); --rb-acc: var(--kehreba); position: relative; padding: 8.5rem 0 4.4rem; background: var(--rb); color: #f2e7d7; overflow: hidden; isolation: isolate; }
+  .read-band { --rb: var(--qoz); --rb-acc: var(--kehreba); position: relative; padding: 8.5rem 0 4.4rem; background: var(--rb); color: #eef1fb; overflow: hidden; isolation: isolate; }
   :global(body[data-vurgu='siyer']) .read-band { --rb: color-mix(in oklab, var(--cild-siyer-bg) 78%, var(--qoz)); --rb-acc: var(--cild-siyer-acc); }
   :global(body[data-vurgu='cahiliyye']) .read-band { --rb: color-mix(in oklab, var(--cild-cahiliyye-bg) 78%, var(--qoz)); --rb-acc: var(--cild-cahiliyye-acc); }
   :global(body[data-vurgu='felsefe']) .read-band { --rb: color-mix(in oklab, var(--cild-felsefe-bg) 78%, var(--qoz)); --rb-acc: var(--cild-felsefe-acc); }
@@ -100,7 +100,7 @@ const vt = path.replace(/\/+$/, '').split('/').pop()!.replace(/[^a-z0-9-]/gi, '-
   .rb-medal :global(.mohur) { animation: rb-spin 160s linear infinite; }
   @keyframes rb-spin { to { transform: rotate(360deg); } }
   .rb-edge { position: absolute; left: 0; right: 0; bottom: -1px; height: 18px; background: var(--bg); -webkit-mask: var(--taq) center bottom / 40px 18px repeat-x; mask: var(--taq) center bottom / 40px 18px repeat-x; }
-  .read-head { position: relative; --ink: #fff8ec; --muted: #d9c9b3; --surface: rgba(255, 248, 236, 0.07); --line: rgba(255, 248, 236, 0.22); --accent: var(--rb-acc); --accent-ink: #1d120c; }
+  .read-head { position: relative; --ink: #fff8ec; --muted: #d3dbf3; --surface: rgba(255, 248, 236, 0.07); --line: rgba(255, 248, 236, 0.22); --accent: var(--rb-acc); --accent-ink: #0d1433; }
   .kicker { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.92rem; font-weight: 500; color: var(--rb-acc); text-decoration: none; margin-bottom: 1.2rem; }
   .kicker :global(svg) { transform: rotate(180deg); transition: transform var(--t-std) var(--e-enter); }
   .kicker:hover :global(svg) { transform: rotate(180deg) translateX(4px); }
@@ -111,8 +111,8 @@ const vt = path.replace(/\/+$/, '').split('/').pop()!.replace(/[^a-z0-9-]/gi, '-
   .rb-rule::after { content: ''; position: absolute; left: 0; top: 0; width: 12px; height: 12px; background: var(--rb-acc); -webkit-mask: var(--ulduz) center / contain no-repeat; mask: var(--ulduz) center / contain no-repeat; }
   @keyframes rb-rule { from { transform: scaleX(0); opacity: 0; } }
   .sitat { font-family: var(--f-text); font-style: italic; font-size: var(--step-1); color: var(--rb-acc); max-width: 40ch; }
-  .lead { font-family: var(--f-text); font-size: 1.16em; line-height: 1.55; color: #e3d5c1; max-width: 46ch; }
-  .meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1.2rem; align-items: center; font-size: 0.88rem; color: #d9c9b3; margin-top: 1.3rem; }
+  .lead { font-family: var(--f-text); font-size: 1.16em; line-height: 1.55; color: #dfe5f7; max-width: 46ch; }
+  .meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1.2rem; align-items: center; font-size: 0.88rem; color: #d3dbf3; margin-top: 1.3rem; }
   .meta span { display: inline-flex; gap: 0.3rem; align-items: center; }
   .meta .author { font-weight: 600; color: #fff8ec; }
   .meta a { color: inherit; }

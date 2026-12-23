@@ -3,24 +3,24 @@
   "short_name": "İslami bilik",
   "description": "Azərbaycan dilində İslami bilik portalı",
   "lang": "az",
-  "start_url": "/Islami-bilik/",
-  "scope": "/Islami-bilik/",
+  "start_url": "/Islami-bilik-3d/",
+  "scope": "/Islami-bilik-3d/",
   "display": "standalone",
-  "background_color": "#140d09",
-  "theme_color": "#2a1a12",
+  "background_color": "#0a1230",
+  "theme_color": "#0f1f52",
   "icons": [
     {
-      "src": "/Islami-bilik/icon-192.png",
+      "src": "/Islami-bilik-3d/icon-192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "/Islami-bilik/icon-512.png",
+      "src": "/Islami-bilik-3d/icon-512.png",
       "sizes": "512x512",
       "type": "image/png"
     },
     {
-      "src": "/Islami-bilik/icon-512.png",
+      "src": "/Islami-bilik-3d/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

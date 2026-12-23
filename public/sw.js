@@ -2,9 +2,9 @@
 // Səhifələr: əvvəl şəbəkə (4 saniyə gözləyir), olmasa yaddaş, o da olmasa "Bağlantı yoxdur" səhifəsi.
 // Şriftlər və /_astro/ faylları adında hash olduğu üçün dəyişmir: birbaşa yaddaşdan verilir.
 // Qalan fayllar: yaddaşdan dərhal verilir, arxada yenilənir.
-const VERSION = 'v3';
-const PAGES = `islami-bilik-pages-${VERSION}`;
-const ASSETS = `islami-bilik-assets-${VERSION}`;
+const VERSION = 'v1';
+const PAGES = `ib3d-pages-${VERSION}`;
+const ASSETS = `ib3d-assets-${VERSION}`;
 const BASE = new URL(self.registration.scope).pathname;
 const OFFLINE = `${BASE}oflayn/`;
 const CORE = [BASE, OFFLINE, `${BASE}manifest.webmanifest`, `${BASE}favicon.svg`];
@@ -16,7 +16,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('islami-bilik') && ![PAGES, ASSETS].includes(k)).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('ib3d-') && ![PAGES, ASSETS].includes(k)).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

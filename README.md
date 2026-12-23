@@ -2,7 +2,7 @@
 
 Azərbaycan dilində İslami bilik portalı: məqalələr, kitablar, interaktiv silsilələr (Siyər-i Nəbi, Cahiliyyə), fəlsəfi qeydlər və ortaq bilik bazaları (lüğət, şəxsiyyətlər, yerlər, xronologiya).
 
-**Sayt:** https://islamicresearcher.github.io/Islami-bilik/
+**Sayt:** https://islamicresearcher.github.io/Islami-bilik-3d/
 
 ## Necə işləyir
 
@@ -27,7 +27,7 @@ Hazır şablonlar: `docs/sablonlar/`. Ətraflı təlimat: `docs/yazi-telimati.md
 
 ```bash
 npm install
-npm run dev      # http://localhost:4321/Islami-bilik/
+npm run dev      # http://localhost:4321/Islami-bilik-3d/
 npm run build    # dist/ qovluğu + axtarış indeksi
 ```
 

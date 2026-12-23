@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://islamicresearcher.github.io/Islami-bilik/sitemap-index.xml
+Sitemap: https://islamicresearcher.github.io/Islami-bilik-3d/sitemap-index.xml

@@ -54,7 +54,7 @@ const cur = (h: string) => (path.startsWith(h) ? 'page' : undefined);
   .site-header.is-scrolled::after { opacity: 1; }
   /* Tünd lövhəli səhifələrin üstündə: şəffaf və açıq rəngli */
   :global(body:has(.band-top)) .site-header:not(.is-scrolled) {
-    color: #fff7ea; --ink: #fff7ea; --muted: #dccbb6; --line: rgba(255, 247, 234, 0.28); --surface: rgba(255, 247, 234, 0.08); --accent: var(--kehreba);
+    color: #fff7ea; --ink: #fff7ea; --muted: #d3dbf3; --line: rgba(255, 247, 234, 0.28); --surface: rgba(255, 247, 234, 0.08); --accent: var(--kehreba);
   }
   .header-in { width: min(80rem, 100% - 2 * var(--gutter)); margin-inline: auto; display: flex; align-items: center; gap: 1.2rem; min-height: 68px; }
   .brand { display: inline-flex; align-items: center; gap: 0.65rem; color: inherit; text-decoration: none; flex: none; }
@@ -106,7 +106,7 @@ const cur = (h: string) => (path.startsWith(h) ? 'page' : undefined);
     .bottom-nav {
       display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; inset: auto 0 0 0; z-index: 40;
       padding: 0.35rem 0.4rem calc(0.35rem + env(safe-area-inset-bottom));
-      background: var(--qoz); color: #dccbb6; border-top: 1px solid rgba(255, 247, 234, 0.12);
+      background: var(--qoz); color: #d3dbf3; border-top: 1px solid rgba(255, 247, 234, 0.12);
     }
     .bottom-nav::before { content: ''; position: absolute; left: 0; right: 0; top: -9px; height: 9px; background: var(--qoz); -webkit-mask: var(--taq) 0 0 / 34px 9px repeat-x; mask: var(--taq) 0 0 / 34px 9px repeat-x; }
     .bottom-nav a { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0.4rem 0 0.25rem; color: inherit; text-decoration: none; font-size: 0.68rem; font-weight: 400; min-height: 52px; transition: color var(--t-quick) var(--ease); }

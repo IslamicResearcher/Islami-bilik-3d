@@ -13,4 +13,4 @@ export type Progress = Record<string, { basliq: string; nov: string; faiz: numbe
 export type Bookmarks = Record<string, { basliq: string; nov: string; t: number }>;
 export type Notes = Record<string, { basliq: string; metn: string; t: number }>;
 
-export const KEYS = { settings: 'ib:settings', progress: 'ib:progress', bookmarks: 'ib:bookmarks', notes: 'ib:notes', cards: 'ib:cards', quiz: 'ib:quiz' };
+export const KEYS = { settings: 'ib3d:settings', progress: 'ib3d:progress', bookmarks: 'ib3d:bookmarks', notes: 'ib3d:notes', cards: 'ib3d:cards', quiz: 'ib3d:quiz' };

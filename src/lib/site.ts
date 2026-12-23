@@ -5,13 +5,13 @@ import { extractRefs } from './refs.mjs';
 export const SITE = {
   ad: 'İslami bilik',
   tesvir: 'Azərbaycan dilində İslami bilik portalı: məqalələr, kitablar, interaktiv silsilələr və fəlsəfi qeydlər.',
-  repo: 'https://github.com/IslamicResearcher/Islami-bilik',
+  repo: 'https://github.com/IslamicResearcher/Islami-bilik-3d',
   // Şərhlər üçün: giscus.app saytında repo seçiləndən sonra bu iki dəyəri doldurun
-  giscus: { repo: 'IslamicResearcher/Islami-bilik', repoId: '', category: 'Şərhlər', categoryId: '' },
+  giscus: { repo: 'IslamicResearcher/Islami-bilik-3d', repoId: '', category: 'Şərhlər', categoryId: '' },
 };
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
-/** Daxili link: url('lugat/') → /Islami-bilik/lugat/ */
+/** Daxili link: url('lugat/') → /Islami-bilik-3d/lugat/ */
 export function url(p = '') {
   const clean = String(p).replace(/^\/+/, '');
   return `${BASE}/${clean}`;

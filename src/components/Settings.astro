@@ -44,7 +44,7 @@ import Icon from './Icon.astro';
   .settings[open] { animation: st-in 360ms var(--e-enter); }
   @keyframes st-in { from { opacity: 0; transform: translateY(14px) scale(0.98); } }
   /* Bulanıqlıq yoxdur: rejim dəyişəndə arxadakı uzun səhifə hər kadrda yenidən bulanıqlaşdırılmasın */
-  .settings::backdrop { background: rgba(20, 13, 9, 0.42); }
+  .settings::backdrop { background: rgba(10, 18, 48, 0.42); }
   @media (prefers-reduced-motion: reduce) { .settings[open] { animation: none; } }
   .settings-in { padding: 1.2rem 1.3rem 1rem; }
   .settings-top { display: flex; justify-content: space-between; align-items: center; }
@@ -61,7 +61,7 @@ import Icon from './Icon.astro';
   .sw::before { left: calc(50% - 15px); background: var(--sw-a); }
   .sw::after { left: calc(50% + 1px); background: var(--sw-b); }
   .theme-opt:hover .sw::before { transform: rotate(45deg); transition: transform var(--t-slow) var(--e-enter); }
-  [data-t='gece'] .sw { --sw-bg: #140d09; --sw-a: #f0b13a; --sw-b: #55c9a5; }
+  [data-t='gece'] .sw { --sw-bg: #0a1230; --sw-a: #f0b13a; --sw-b: #55c9a5; }
   [data-t='kagiz'] .sw { --sw-bg: #efe6d2; --sw-a: #8f2a1c; --sw-b: #2c6a4c; }
   [data-t='gunduz'] .sw { --sw-bg: #eceee8; --sw-a: #a3233a; --sw-b: #0b7451; }
   .seg { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: var(--r-s); overflow: hidden; }

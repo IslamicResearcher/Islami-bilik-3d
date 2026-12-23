@@ -28,9 +28,9 @@
   --bevel: 10px;
 
   /* Sabit şüşə və tor rəngləri (rejimdən asılı deyil) */
-  --qoz: #2a1a12;
-  --qoz-2: #3d281c;
-  --qoz-3: #5a3c2a;
+  --qoz: #0f1f52;
+  --qoz-2: #1b3272;
+  --qoz-3: #33508f;
   --gec: #eceee8;
   --lal: #b8263d;
   --kehreba: #e29a16;
@@ -89,19 +89,19 @@
 :root, [data-theme='cini'], [data-theme='gunduz'] {
   color-scheme: light;
   --bg: #eceee8; --surface: #f7f8f4; --surface-2: #e1e4dc; --line: #cbcfc3;
-  --ink: #26180f; --muted: #5d5147; --accent: #a3233a; --accent-ink: #ffffff;
+  --ink: #14193a; --muted: #4b5373; --accent: #a3233a; --accent-ink: #ffffff;
   --accent-2: #0b7451; --hi: #8f5a00;
   --c-siyer: #0b6b8f; --c-cahiliyye: #9a4520; --c-felsefe: #5a3fa8; --ok: #0b6e50;
   --mark: rgba(226, 154, 22, 0.32);
   --glow: rgba(226, 154, 22, 0.35);
-  --shadow: 0 1px 0 rgba(42, 26, 18, 0.06), 0 14px 30px -22px rgba(42, 26, 18, 0.45);
-  --shadow-lg: 0 2px 0 rgba(42, 26, 18, 0.05), 0 40px 70px -40px rgba(42, 26, 18, 0.55);
+  --shadow: 0 1px 0 rgba(15, 31, 82, 0.06), 0 14px 30px -22px rgba(15, 31, 82, 0.45);
+  --shadow-lg: 0 2px 0 rgba(15, 31, 82, 0.05), 0 40px 70px -40px rgba(15, 31, 82, 0.55);
 }
 /* Gecə: qaranlıq otaq, şüşədən gələn lampa işığı */
 [data-theme='gece'] {
   color-scheme: dark;
-  --bg: #140d09; --surface: #1e140e; --surface-2: #2a1c14; --line: #3f2c20;
-  --ink: #f2e7d7; --muted: #bfae99; --accent: #f0b13a; --accent-ink: #1b110b;
+  --bg: #0a1230; --surface: #111c44; --surface-2: #1a2857; --line: #2c3d72;
+  --ink: #eef1fb; --muted: #b4bfdd; --accent: #f0b13a; --accent-ink: #0d1433;
   --accent-2: #55c9a5; --hi: #f0b13a;
   --c-siyer: #5cc0e6; --c-cahiliyye: #f0a46c; --c-felsefe: #b4a4ff; --ok: #5fd3a8;
   --mark: rgba(240, 177, 58, 0.26);
@@ -201,10 +201,10 @@ blockquote::before { content: ''; position: absolute; left: -7px; top: 0.35em; w
 }
 
 /* Səhifə başlığı (daxili səhifələr): qoz torunun arasında suvaq lövhə */
-.page-head { position: relative; padding: 8rem 0 3rem; margin-bottom: 2.5rem; background: var(--qoz); color: #f2e7d7; overflow: hidden; isolation: isolate; }
+.page-head { position: relative; padding: 8rem 0 3rem; margin-bottom: 2.5rem; background: var(--qoz); color: #eef1fb; overflow: hidden; isolation: isolate; }
 .page-head::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--kehreba); opacity: 0.16; -webkit-mask: var(--naxis) 0 0 / 72px 72px; mask: var(--naxis) 0 0 / 72px 72px; }
 .page-head h1 { color: #fff7ea; max-width: 20ch; }
-.page-head p { color: #d9c8b3; max-width: 56ch; font-size: 1.08rem; }
+.page-head p { color: #d3dbf3; max-width: 56ch; font-size: 1.08rem; }
 .page-head a { color: var(--kehreba); }
 .page-head .eyebrow { color: #9be3c4; }
 
@@ -285,12 +285,12 @@ a.card:hover { transform: translateY(-3px); border-color: var(--accent); }
 .ayah blockquote::before, .hedis blockquote::before { display: none; }
 .ayah blockquote { color: #fff7e8; }
 .ayah-no { color: var(--kehreba); font-size: 0.8em; white-space: nowrap; }
-.ayah-az { margin: 1.1rem auto 0; padding-top: 1.1rem; max-width: 60ch; font-family: var(--f-text); font-size: 1.04em; line-height: 1.7; color: #e8dac6; text-align: center; position: relative; }
+.ayah-az { margin: 1.1rem auto 0; padding-top: 1.1rem; max-width: 60ch; font-family: var(--f-text); font-size: 1.04em; line-height: 1.7; color: #e4e9f8; text-align: center; position: relative; }
 .ayah-az::before { content: ''; position: absolute; top: -7px; left: 50%; width: 14px; height: 14px; margin-left: -7px; background: var(--zer); -webkit-mask: var(--ulduz) center / contain no-repeat; mask: var(--ulduz) center / contain no-repeat; }
 .ayah-az::after { content: ''; position: absolute; top: 0; left: 15%; right: 15%; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--zer) 60%, transparent) 30%, transparent 46%, transparent 54%, color-mix(in srgb, var(--zer) 60%, transparent) 70%, transparent); }
 .ayah-no-az { color: var(--kehreba); font-size: 0.78em; font-family: var(--f-ui); }
 .ayah figcaption, .hedis figcaption { margin-top: 1rem; font-family: var(--f-ui); font-size: 0.82em; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem 1rem; }
-.ayah figcaption { color: #bba78f; }
+.ayah figcaption { color: #b9c4e6; }
 .ayah figcaption a { color: var(--kehreba); }
 .ayah-src { font-weight: 500; color: #fff7e8; }
 .hedis { padding: 1.5rem 1.4rem 1.1rem 1.8rem; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-left: 0; border-radius: 0 var(--r-m) var(--r-m) 0; }

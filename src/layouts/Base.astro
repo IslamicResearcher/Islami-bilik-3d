@@ -34,7 +34,7 @@ const og = new URL(url('og.png'), Astro.site);
     <meta property="og:locale" content="az_AZ" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#eceee8" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#140d09" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#0a1230" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
     <link rel="apple-touch-icon" href={url('icon-192.png')} />
     <link rel="manifest" href={url('manifest.webmanifest')} />
@@ -44,7 +44,7 @@ const og = new URL(url('og.png'), Astro.site);
       // Rejimi səhifə görünməzdən əvvəl tətbiq et (yanıb-sönmə olmasın)
       (function () {
         var s = {};
-        try { s = JSON.parse(localStorage.getItem('ib:settings') || '{}'); } catch (e) {}
+        try { s = JSON.parse(localStorage.getItem('ib3d:settings') || '{}'); } catch (e) {}
         var d = document.documentElement;
         d.classList.add('js');
         var dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
@@ -62,7 +62,7 @@ const og = new URL(url('og.png'), Astro.site);
       (function () {
         var d = document.documentElement;
         addEventListener('click', function (e) {
-          try { sessionStorage.setItem('ib:vt', JSON.stringify([e.clientX / innerWidth, e.clientY / innerHeight])); } catch (_) {}
+          try { sessionStorage.setItem('ib3d:vt', JSON.stringify([e.clientX / innerWidth, e.clientY / innerHeight])); } catch (_) {}
         }, true);
         if (!('onpagereveal' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         var R8 = Math.SQRT1_2 / Math.cos(Math.PI / 8);
@@ -88,7 +88,7 @@ const og = new URL(url('og.png'), Astro.site);
           var vt = e.viewTransition;
           if (!vt) return;
           var o = [0.5, 0.42];
-          try { var s = JSON.parse(sessionStorage.getItem('ib:vt') || 'null'); if (s) o = s; sessionStorage.removeItem('ib:vt'); } catch (_) {}
+          try { var s = JSON.parse(sessionStorage.getItem('ib3d:vt') || 'null'); if (s) o = s; sessionStorage.removeItem('ib3d:vt'); } catch (_) {}
           d.classList.add('vt-bloom');
           vt.ready.then(function () {
             var W = innerWidth, H = innerHeight;
