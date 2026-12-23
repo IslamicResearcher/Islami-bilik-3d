@@ -97,8 +97,7 @@ const vt = path.replace(/\/+$/, '').split('/').pop()!.replace(/[^a-z0-9-]/gi, '-
   :global(body[data-vurgu='nubuvvet']) .read-band { --rb: color-mix(in oklab, var(--cild-nubuvvet-bg) 78%, var(--qoz)); --rb-acc: var(--cild-nubuvvet-acc); }
   .rb-pat { position: absolute; inset: 0; z-index: -2; background: var(--rb-acc); opacity: 0.12; -webkit-mask-image: var(--naxis), linear-gradient(100deg, transparent 30%, #000); mask-image: var(--naxis), linear-gradient(100deg, transparent 30%, #000); -webkit-mask-size: 88px 88px, 100% 100%; mask-size: 88px 88px, 100% 100%; -webkit-mask-composite: source-in; mask-composite: intersect; }
   .rb-medal { position: absolute; z-index: -1; right: max(-9rem, calc(50% - 46rem)); top: 50%; width: min(30rem, 62vw); translate: 0 -46%; --m0: rgba(255, 245, 225, 0.5); --m1: var(--rb-acc); --m2: var(--lal); }
-  .rb-medal :global(.mohur) { animation: rb-spin 160s linear infinite; }
-  @keyframes rb-spin { to { transform: rotate(360deg); } }
+  .rb-medal { --sealbg: color-mix(in oklab, var(--rb) 82%, #000); }
   .rb-edge { position: absolute; left: 0; right: 0; bottom: -1px; height: 18px; background: var(--bg); -webkit-mask: var(--taq) center bottom / 40px 18px repeat-x; mask: var(--taq) center bottom / 40px 18px repeat-x; }
   .read-head { position: relative; --ink: #fff8ec; --muted: #d3dbf3; --surface: rgba(255, 248, 236, 0.07); --line: rgba(255, 248, 236, 0.22); --accent: var(--rb-acc); --accent-ink: #0d1433; }
   .kicker { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.92rem; font-weight: 500; color: var(--rb-acc); text-decoration: none; margin-bottom: 1.2rem; }

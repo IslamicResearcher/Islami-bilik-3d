@@ -391,3 +391,10 @@ section.footnotes h2::before { display: none; }
 
 /* Süzgəclər `hidden` atributu ilə gizlədir; komponent display qaydaları onu üstələməsin */
 [hidden] { display: none !important; }
+
+/* 3D möhür: kətan SVG-nin yerinə keçir, SVG ölçünü saxlayır */
+.seal3d { position: absolute; inset: -6%; width: 112%; height: 112%; pointer-events: none; animation: seal3d-in 0.5s ease-out; }
+.is-3d > .mohur { visibility: hidden; }
+:where(.s-art) { position: relative; }
+@keyframes seal3d-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .seal3d { animation: none; } }

@@ -189,6 +189,6 @@ export async function mountHome(canvas: HTMLCanvasElement, still: boolean) {
   gateEls.forEach((e, k) => { e.addEventListener('pointerenter', () => { if (!coarse) hoverGate = k; }); e.addEventListener('pointerleave', () => (hoverGate = -1)); e.querySelector('a')!.addEventListener('focus', (ev) => { if ((ev.target as HTMLElement).matches(':focus-visible') && onG !== k) go('qapilar', k); }); });
   volEls.forEach((e, k) => e.querySelector('a')!.addEventListener('focus', (ev) => { if ((ev.target as HTMLElement).matches(':focus-visible') && onV !== k) go('ref', k); }));
   document.querySelectorAll<HTMLElement>('[data-goto]').forEach((b) => b.addEventListener('click', () => { const [st, k] = b.dataset.goto!.split(':'); go(st as Stage, Number(k)); }));
-  (window as unknown as { __w: unknown }).__w = { get j() { return j; }, renderer, frame, get marks() { return marks; } };
+  if (location.hostname === 'localhost') (window as unknown as { __w: unknown }).__w = { get j() { return j; }, renderer, frame, get marks() { return marks; } };
 }
 void col; void uz;

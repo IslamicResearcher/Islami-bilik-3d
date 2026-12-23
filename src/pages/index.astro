@@ -262,6 +262,8 @@ const gates = movzular;
       .catch((e) => { console.warn('3D səhnə açılmadı', e); root.classList.remove('has-3d', 'still-3d'); });
     requestAnimationFrame(() => setTimeout(start, 30));
   }
+  // 3D olmayanda hadisələr siyahısı özü sürüşür: klaviatura ilə də çatılsın
+  if (!root.classList.contains('has-3d')) document.querySelector('.events')?.setAttribute('tabindex', '0');
 </script>
 
 <style>

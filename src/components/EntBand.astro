@@ -11,9 +11,7 @@ const { seed } = Astro.props;
 <style>
   .ent-band { position: relative; height: 12.5rem; background: var(--qoz); overflow: hidden; isolation: isolate; }
   .ent-band::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--kehreba); opacity: 0.1; -webkit-mask: var(--naxis) 0 0 / 88px 88px; mask: var(--naxis) 0 0 / 88px 88px; }
-  .eb-seal { position: absolute; right: max(1rem, calc((100vw - 64rem) / 2)); top: 4.8rem; width: 7.5rem; --m0: rgba(255, 247, 234, 0.7); }
-  .eb-seal :global(.mohur) { animation: eb-spin 160s linear infinite; }
-  @keyframes eb-spin { to { transform: rotate(360deg); } }
+  .eb-seal { position: absolute; right: max(1rem, calc((100vw - 64rem) / 2)); top: 4.6rem; width: 6.4rem; --m0: rgba(255, 247, 234, 0.7); }
   .eb-edge { position: absolute; left: 0; right: 0; bottom: -1px; height: 18px; background: var(--bg); -webkit-mask: var(--taq) center bottom / 40px 18px repeat-x; mask: var(--taq) center bottom / 40px 18px repeat-x; }
-  @media (max-width: 700px) { .ent-band { height: 10rem; } .eb-seal { width: 5.5rem; top: 4.4rem; right: 1rem; } }
+  @media (max-width: 700px) { .ent-band { height: 10rem; } .eb-seal { width: 4.4rem; top: 4.4rem; right: 1rem; } }
 </style>

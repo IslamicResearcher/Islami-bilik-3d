@@ -28,13 +28,14 @@ const { title, kicker, ar, vt } = Astro.props;
   .ph-kicker::before { content: '←'; transition: transform var(--t-std) var(--ease); }
   .ph-kicker:hover::before { transform: translateX(-4px); }
   .ph-seal { position: absolute; right: max(-2rem, calc((100vw - 80rem) / 2)); top: calc(50% + 34px); width: clamp(11rem, 22vw, 16.5rem); translate: 0 -50%; color: #fff7ea; opacity: 0.85; pointer-events: none; }
-  .ph-seal :global(.mohur) { --m0: rgba(255, 247, 234, 0.75); animation: ph-spin 160s linear infinite; }
+  .ph-seal:global(.is-3d) { opacity: 1; width: clamp(9rem, 16vw, 12.5rem); right: max(1rem, calc((100vw - 78rem) / 2)); top: calc(50% + 22px); }
+  .ph-seal :global(.mohur) { --m0: rgba(255, 247, 234, 0.75); }
   /* Alt kənar: suvaq tağları, səhifə tağın altından başlayır */
   .ph-edge { position: absolute; left: 0; right: 0; bottom: -1px; height: 18px; background: var(--bg); -webkit-mask: var(--taq) center bottom / 40px 18px repeat-x; mask: var(--taq) center bottom / 40px 18px repeat-x; }
   @keyframes ph-rise { from { opacity: 0; transform: translateY(18px); } }
-  @keyframes ph-spin { to { transform: rotate(360deg); } }
   @media (max-width: 760px) {
     .page-head { padding: 7rem 0 3rem; }
     .ph-seal { width: 11rem; right: -3.5rem; top: 5.5rem; translate: 0 0; opacity: 0.4; }
+    .ph-seal:global(.is-3d) { opacity: 0.9; width: 6.5rem; right: -1.6rem; top: 5.2rem; }
   }
 </style>

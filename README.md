@@ -1,8 +1,18 @@
-# İslami bilik
+# İslami bilik 3D
 
 Azərbaycan dilində İslami bilik portalı: məqalələr, kitablar, interaktiv silsilələr (Siyər-i Nəbi, Cahiliyyə), fəlsəfi qeydlər və ortaq bilik bazaları (lüğət, şəxsiyyətlər, yerlər, xronologiya).
 
 **Sayt:** https://islamicresearcher.github.io/Islami-bilik-3d/
+
+Bu, [Islami-bilik](https://github.com/IslamicResearcher/Islami-bilik) saytının 3D nəşridir. Yazılar eynidir, dizayn başqadır. İki sayt bir-birindən asılı deyil: biri dəyişəndə o biri dəyişmir.
+
+## 3D səhnə
+
+Səhifəni sürüşdürdükcə kamera hərəkət edir: su üzərində səkkiz qapılı kitabxana, içəridə cildlər, Nur ayəsində yanan qəndillər, illərin tağları və toxumdan nar ağacına böyüyən fidan.
+
+- Kod `src/three/` qovluğundadır ([three.js](https://threejs.org), MIT). Hazır model və şəkil yoxdur, hər şey kodla çəkilir.
+- Yazılar həmişə adi mətndir: seçilir, axtarılır və ekran oxuyucu ilə oxunur.
+- 3D dəstəkləməyən cihazda, qənaət rejimində və ya ayarlardan söndürüləndə sayt adi görünüşdə açılır. "Hərəkəti azalt" seçilibsə, səhnə tərpənmir.
 
 ## Necə işləyir
 
@@ -35,4 +45,5 @@ npm run build    # dist/ qovluğu + axtarış indeksi
 
 - Qurani-Kərim mətni: The Noble Qur'an Encyclopedia (QuranEnc), [quran-json](https://github.com/risan/quran-json) paketi vasitəsilə, CC-BY-4.0.
 - Şriftlər: Reem Kufi, Readex Pro, Alegreya, Amiri (SIL Open Font License).
+- three.js: MIT.
 - Dizayn dili: `DESIGN.md`.

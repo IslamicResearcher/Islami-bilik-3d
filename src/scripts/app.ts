@@ -2,7 +2,7 @@ import { get, set, KEYS, type Progress, type Bookmarks, type Notes } from './sto
 import { hijriText } from './hijri';
 
 const root = document.documentElement;
-type Settings = { theme?: string; fs?: string; lh?: string; serh?: boolean; hasiye?: boolean };
+type Settings = { theme?: string; fs?: string; lh?: string; serh?: boolean; hasiye?: boolean; scene?: boolean };
 
 /* ---------- Oxu ayarları ---------- */
 function applySettings(s: Settings) {
@@ -36,17 +36,22 @@ if (dialog) {
     if (serh) serh.checked = s.serh !== false;
     const hasiye = pick('[name=hasiye]');
     if (hasiye) hasiye.checked = s.hasiye !== false;
+    const scene = pick('[name=scene]');
+    if (scene) scene.checked = s.scene !== false;
   };
   document.querySelectorAll('[data-open-settings]').forEach((b) => b.addEventListener('click', () => { sync(); dialog.showModal(); }));
   form.addEventListener('change', () => {
     const fd = new FormData(form);
     const s: Settings = {
       theme: String(fd.get('theme') || root.dataset.theme), fs: String(fd.get('fs') || 'orta'), lh: String(fd.get('lh') || 'orta'),
-      serh: fd.get('serh') === 'on', hasiye: fd.get('hasiye') === 'on',
+      serh: fd.get('serh') === 'on', hasiye: fd.get('hasiye') === 'on', scene: fd.get('scene') === 'on',
     };
     set(KEYS.settings, s);
     applySettings(s);
+    // Səhnə səhifə açılanda qurulur, ona görə dəyişiklik pəncərə bağlananda tətbiq olunur
+    dialog.dataset.reload = (s.scene === false) !== (root.dataset.scene === 'off') ? '1' : '';
   });
+  dialog.addEventListener('close', () => { if (dialog.dataset.reload) location.reload(); });
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
 }
 
@@ -308,3 +313,21 @@ if ('serviceWorker' in navigator && location.hostname !== 'localhost') {
 
 /* ---------- Hərəkət qatı ---------- */
 import './motion';
+
+/* ---------- Daxili səhifələrin 3D qatı: boş vaxtda yüklənir, alınmasa SVG qalır ---------- */
+{
+  const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
+  const seal = [...document.querySelectorAll<HTMLElement>('.ph-seal, .eb-seal, .s-art, .rb-medal')].find((e) => e.offsetWidth && !(e.matches('.rb-medal') && innerWidth <= 700));
+  const grow = document.querySelector<HTMLElement>('[data-grow]');
+  if ((seal || grow) && root.dataset.scene !== 'off' && !nav.connection?.saveData) {
+    const idle = window.requestIdleCallback || ((f: () => void) => setTimeout(f, 300));
+    idle(async () => {
+      try {
+        const [{ can3d }, m] = await Promise.all([import('../three/kit'), import('../three/page')]);
+        if (!can3d()) return;
+        if (seal) m.mountSeal(seal);
+        if (grow) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); m.mountGrow(grow); } }, { rootMargin: '200px' }).observe(grow);
+      } catch (e) { console.warn('3D qat açılmadı', e); }
+    });
+  }
+}

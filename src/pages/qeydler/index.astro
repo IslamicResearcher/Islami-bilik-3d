@@ -198,6 +198,10 @@ const d = (ms: number) => `--d:${ms}ms`;
   :global([data-theme='gece']) .grow { --g-leaf: #3fb589; --g-leaf-d: #1f7a59; --g-leaf-l: #7fdcb6; --g-soil: #2c1d14; --g-soil-d: #47301f; --g-trunk: #9a6a48; --g-fruit: #e8576b; }
   :global([data-theme='kagiz']) .grow { --g-soil: #dfcfae; --g-soil-d: #c4ae86; }
   .grow-art { display: block; width: 100%; height: auto; overflow: visible; }
+  .grow :global(.grow3d) { position: relative; cursor: pointer; }
+  .grow :global(.grow3d-c) { display: block; width: 100%; aspect-ratio: 900 / 330; }
+  @media (max-width: 560px) { .grow :global(.grow3d-c) { aspect-ratio: 900 / 420; } }
+  :global(.has-grow3d) .grow-art { display: none; }
   .soil { fill: var(--g-soil); }
   .pebbles ellipse { fill: var(--g-soil-d); }
   .ground { fill: none; stroke: var(--g-line); stroke-width: 2; }

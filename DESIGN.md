@@ -112,3 +112,25 @@ Sayt GitHub Pages-də statik işləyir, ayrıca server yoxdur:
 - `api/yazilar.json`, `api/lugat.json`: açıq məzmun API-si (qurulma zamanı yaranır).
 - `sw.js`: oflayn oxu. Səhifələr əvvəl şəbəkədən, olmasa yaddaşdan, o da olmasa `oflayn/` səhifəsindən açılır.
 - Şəxsi məlumat (əlfəcin, qeyd, irəliləyiş) yalnız brauzerin `localStorage`-ındadır.
+
+## 3D nəşr
+
+### Qaydalar
+- Canlı təsviri (insan, heyvan) yoxdur. Musiqi yoxdur.
+- Xaç və xaça bənzəyən birləşmə yoxdur: qapı, pəncərə və döşəmədə çarpaz tirlər çəkilmir. Altıguşəli ulduz yoxdur. Əsas ulduz səkkizguşəlidir (Rub əl-Hizb).
+- Aypara həmişə yana açılır (bayraqdakı kimi). Ona görə möhürlər öz oxu ətrafında dönmür, yalnız yüngül əyilir.
+- Ayə mətni həndəsəyə çevrilmir, yerə və döşəməyə qoyulmur. Yalançı ərəb xətti çəkilmir.
+
+### Səhnə
+| Bölmə | Səhnə | Vaxt |
+|---|---|---|
+| Giriş, Bu gün | Su üzərində kitabxana | Sübh, səhər |
+| Səkkiz qapı | Kamera binanı dolanır, növbəti qapı açılır | Günorta |
+| Rəf | Zal, mizin üstündə cildlər | İkindi |
+| Nur | Günbəzin altı, qəndillər bir-bir yanır | Gecə |
+| Xronologiya | Hər il üçün bir tağ | Gecədən sübhə |
+| Yeni, Bazalar | Toxum, fidan, nar ağacı | Günəş çıxanda |
+
+### Rejimlər (`<html>` sinifləri)
+- `has-3d`: hərəkətli səhnə. `still-3d`: hərəkəti azalt seçilib, bir kadr çəkilir. Heç biri: adi görünüş.
+- `data-scene="off"`: istifadəçi ayarlardan 3D-ni söndürüb.
