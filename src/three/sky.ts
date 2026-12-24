@@ -14,15 +14,20 @@ const KEYS: Key[] = [
 ];
 
 export function makeSky(scene: THREE.Scene, mobile: boolean) {
-  const U = { uTop: { value: col('#000') }, uMid: { value: col('#000') }, uHor: { value: col('#000') }, uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSun: { value: col('#fff') }, uSunK: { value: 1 } };
+  const U = { uTop: { value: col('#000') }, uMid: { value: col('#000') }, uHor: { value: col('#000') }, uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSun: { value: col('#fff') }, uSunK: { value: 1 }, uT: { value: 0 }, uCl: { value: 0.6 } };
   const dome = new THREE.Mesh(new THREE.SphereGeometry(700, 40, 24), new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, fog: false, uniforms: U,
+    side: THREE.BackSide, depthWrite: false, fog: false, uniforms: U, defines: { OKT: mobile ? 3 : 5 },
     vertexShader: 'varying vec3 d; void main(){ d = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
-    fragmentShader: `varying vec3 d; uniform vec3 uTop,uMid,uHor,uSun,uSunDir; uniform float uSunK;
+    fragmentShader: `varying vec3 d; uniform vec3 uTop,uMid,uHor,uSun,uSunDir; uniform float uSunK,uT,uCl;
       float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
+      float nz(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
+      float fbm(vec2 p){ float a=.5,s=0.; for(int i=0;i<OKT;i++){ s+=a*nz(p); p=mat2(1.6,1.2,-1.2,1.6)*p; a*=.5; } return s; }
       void main(){ vec3 n=normalize(d); float y=max(n.y,0.);
         vec3 c=mix(uHor,uMid,smoothstep(0.,.24,y)); c=mix(c,uTop,smoothstep(.12,.72,y));
         float s=max(dot(n,normalize(uSunDir)),0.); c+=uSun*(pow(s,6.)*.12+pow(s,90.)*.35)*uSunK;
+        // Lələk buludlar: üfüqə yaxın sıx, təpədə seyrək; günəş tərəfi işıqlı
+        if(n.y>.015&&uCl>.01){ vec2 q=n.xz/(n.y+.16); vec2 w=vec2(q.x*.75+q.y*.35,q.y*1.5-q.x*.2)*1.15+vec2(uT*.006,uT*.002); w+=.55*vec2(nz(w*1.7),nz(w*1.7+7.3)); float f=fbm(w);
+          float dn=smoothstep(.44,.8,f)*smoothstep(.015,.13,n.y)*(1.-.55*smoothstep(.45,.95,n.y)); vec3 lc=mix(mix(uMid,uHor,.72),uHor*1.04+uSun*.16,smoothstep(.45,.85,f)*(.45+.55*pow(s,2.))); c=mix(c,lc,dn*uCl); }
         c+=(h(gl_FragCoord.xy)-.5)/255.;
         gl_FragColor=vec4(c,1.);
         #include <colorspace_fragment>
@@ -64,7 +69,7 @@ export function makeSky(scene: THREE.Scene, mobile: boolean) {
       mix(U.uTop.value, a.top, b.top, t); mix(U.uMid.value, a.mid, b.mid, t); mix(U.uHor.value, a.hor, b.hor, t); mix(U.uSun.value, a.sun, b.sun, t); mix(state.deep, a.deep, b.deep, t);
       U.uSunDir.value.set(lerp(a.dir[0], b.dir[0], t), lerp(a.dir[1], b.dir[1], t), lerp(a.dir[2], b.dir[2], t)).normalize();
       SU.k.value = lerp(a.st, b.st, t); stars.visible = SU.k.value > 0.02;
-      U.uSunK.value = 1 - SU.k.value * 0.8;
+      U.uSunK.value = 1 - SU.k.value * 0.8; U.uCl.value = 0.82 - SU.k.value * 0.42;
       sun.color.copy(U.uSun.value); sun.intensity = lerp(a.si, b.si, t); sun.position.copy(U.uSunDir.value).multiplyScalar(60);
       hemi.color.copy(U.uMid.value).lerp(B.set('#ffffff'), 0.45); hemi.intensity = lerp(a.hi, b.hi, t);
       scene.environmentIntensity = lerp(a.env, b.env, t);
@@ -74,7 +79,7 @@ export function makeSky(scene: THREE.Scene, mobile: boolean) {
       dome.position.copy(cam.position); stars.position.copy(cam.position);
       moon.position.copy(moonDir).normalize().multiplyScalar(420).add(cam.position); moon.lookAt(cam.position);
     },
-    tick(time: number, dpr: number) { SU.t.value = time; SU.dpr.value = dpr; },
+    tick(time: number, dpr: number) { SU.t.value = time; U.uT.value = time; SU.dpr.value = dpr; },
     visible(v: boolean) { dome.visible = v; if (!v) { stars.visible = moon.visible = false; } sun.visible = v; },
   };
 }
@@ -87,7 +92,7 @@ export function makeWater(sky: Sky, geo: THREE.BufferGeometry) {
     transparent: true, uniforms: u,
     vertexShader: 'varying vec3 w; void main(){ vec4 p=modelMatrix*vec4(position,1.); w=p.xyz; gl_Position=projectionMatrix*viewMatrix*p; }',
     fragmentShader: `varying vec3 w; uniform float t,fogN,fogF; uniform vec3 deep,hor,mid,sunDir,sun;
-      float wv(vec2 p){ p+=.9*vec2(sin(p.y*.37+t*.21),sin(p.x*.31-t*.17)); return sin(p.x*1.3+t*.8)+sin(p.y*1.7-t*.6)+sin((p.x+p.y)*.9+t*.5)+sin((p.x*.6-p.y)*2.3+t*1.1)*.6; }
+      float wv(vec2 p){ p+=.9*vec2(sin(p.y*.37+t*.21),sin(p.x*.31-t*.17)); return sin(p.x*1.3+t*.8)+sin(p.y*1.7-t*.6)+sin((p.x+p.y)*.9+t*.5)+sin((p.x*.6-p.y)*2.3+t*1.1)*.6+sin((p.x*.9+p.y*.5)*5.1-t*1.7)*.22+sin((p.y*.8-p.x*.7)*7.3+t*2.1)*.14; }
       void main(){ vec3 v=normalize(cameraPosition-w); float dist=length(cameraPosition-w); float e=.05;
         float a=wv(w.xz); vec2 g=vec2(wv(w.xz+vec2(e,0.))-a, wv(w.xz+vec2(0.,e))-a)/e; float fade=1./(1.+dist*.035);
         vec3 n=normalize(vec3(-g.x*.045*fade,1.,-g.y*.045*fade));

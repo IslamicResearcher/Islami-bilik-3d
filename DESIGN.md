@@ -134,3 +134,11 @@ Sayt GitHub Pages-də statik işləyir, ayrıca server yoxdur:
 ### Rejimlər (`<html>` sinifləri)
 - `has-3d`: hərəkətli səhnə. `still-3d`: hərəkəti azalt seçilib, bir kadr çəkilir. Heç biri: adi görünüş.
 - `data-scene="off"`: istifadəçi ayarlardan 3D-ni söndürüb.
+
+### Material, işıq, bitkilər
+- Bütün naxışlar kodla çəkilir, xarici şəkil və model yoxdur. Kaşı, günbəz, daş və kitab üzünün relyefi eyni naxışın hündürlük xəritəsindən alınır (`kit.ts`: `kasiH`, `normalFrom`, `horgu`, `uz(..., relief)`).
+- Kaşı ulduzunun səkkiz ləçəyi eyni rəngdədir. Dördü fərqli rəngdə olsa, xaça bənzəyər. Daş hörgüsündə sıralar sürüşür, dərzlər çarpaz birləşmir.
+- Qapının içində pillə-pillə daralan tağlı dəhliz var; yalnız qapı açıq olanda çəkilir.
+- Qəndilin formasında muzeylərdəki məscid çıraqları əsas götürülüb. Üzərində yalnız naxış var, yazı yoxdur.
+- Telefonda ağaclar 48 radiusdan kənarda əkilir, çünki kamera 42 radiusda dolanır.
+- Parıltı (bloom) yalnız kompüterdə qoşulur və kadr yavaşlasa, özü sönür. İşığın gücü elə seçilməlidir ki, seçilmiş kitabın üzü ağarmasın.

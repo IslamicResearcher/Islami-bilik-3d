@@ -63,7 +63,9 @@ export function band(outer: THREE.Shape | THREE.Path, inner: THREE.Shape | THREE
 }
 /** Halqa səthlər üçün kaşı: bir sıra göz bütün çevrəni dolanır */
 export function belt(m: THREE.MeshStandardMaterial, cells: number, rows = 1, side: THREE.Side = THREE.FrontSide) {
-  const c = m.clone(); c.map = m.map!.clone(); c.map.repeat.set(cells / 2, rows / 2); c.map.offset.set(0, 0); c.side = side; return c;
+  const c = m.clone(); c.map = m.map!.clone(); c.map.repeat.set(cells / 2, rows / 2); c.map.offset.set(0, 0); c.side = side;
+  for (const k of ['normalMap', 'roughnessMap'] as const) if (m[k]) { c[k] = m[k]!.clone(); c[k]!.repeat.copy(c.map.repeat); }
+  c.onBeforeCompile = m.onBeforeCompile; c.customProgramCacheKey = m.customProgramCacheKey; return c;
 }
 export function extrude(s: THREE.Shape | THREE.Shape[], depth: number, bevel = 0, seg = 10) {
   return new THREE.ExtrudeGeometry(s, { depth, curveSegments: seg, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2 });
@@ -117,18 +119,115 @@ export function tex(c: HTMLCanvasElement, srgb = true, rx = 1, ry = rx) {
 }
 const poly = (x: CanvasRenderingContext2D, pts: [number, number][]) => { x.beginPath(); pts.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.closePath(); };
 /** Kaşı: səkkizbucaqlı tor, içində ۞. Qonşu gözlər yalnız səkkizbucaqlı tərəfi ilə birləşir. */
-export function kasi(o: { bg: string; star: string; line: string; core: string; rhomb: string }, n = 2, size = 512) {
+export interface KasiReng { bg: string; star: string; line: string; core: string; rhomb: string }
+const petal = (x: CanvasRenderingContext2D, cx: number, cy: number, a: number, r0: number, r1: number, w: number) => {
+  const c = Math.cos(a), s = Math.sin(a), P = (r: number, t: number): [number, number] => [cx + c * r - s * t, cy + s * r + c * t], m = (r0 + r1) / 2;
+  x.beginPath(); x.moveTo(...P(r0, 0)); x.quadraticCurveTo(...P(m, w), ...P(r1, 0)); x.quadraticCurveTo(...P(m, -w), ...P(r0, 0)); x.closePath();
+};
+export function kasi(o: KasiReng, n = 2, size = 512) {
   const [c, x] = canvas(size, size);
   const s = size / n;
   x.fillStyle = o.rhomb; x.fillRect(0, 0, size, size);
   x.lineJoin = 'round';
+  // Əl işi şirə: hər lövhənin çaları bir az fərqlidir, ortası açıq, kənarı tünd
+  const glaze = (cx: number, cy: number, r: number, k: number) => { const g = x.createRadialGradient(cx - r * 0.25, cy - r * 0.3, r * 0.05, cx, cy, r); g.addColorStop(0, `rgba(255,255,255,${0.16 + k * 0.1})`); g.addColorStop(0.6, 'rgba(255,255,255,0)'); g.addColorStop(1, `rgba(0,8,30,${0.2 + k * 0.12})`); x.fillStyle = g; x.fill(); };
   for (const q of octCells(size, size, s)) {
-    poly(x, q.oct); x.fillStyle = o.bg; x.fill(); x.strokeStyle = o.line; x.lineWidth = s * 0.035; x.stroke();
-    poly(x, q.star); x.fillStyle = o.star; x.fill();
+    const md = (v: number) => ((v % n) + n) % n, k = mulberry(md(q.i) * 7 + md(q.j) * 3 + 1)();
+    poly(x, q.oct); x.fillStyle = o.bg; x.fill(); glaze(q.cx, q.cy, s * 0.56, k); x.strokeStyle = o.line; x.lineWidth = s * 0.035; x.stroke();
+    poly(x, q.star); x.fillStyle = o.star; x.fill(); glaze(q.cx, q.cy, s * 0.42, 1 - k);
     x.lineWidth = s * 0.022; poly(x, q.sqA); x.stroke(); poly(x, q.sqB); x.stroke();
-    poly(x, starPts(q.cx, q.cy, s * 0.17, 8, KHATAM, 22.5)); x.fillStyle = o.core; x.fill();
+    for (let i = 0; i < 8; i++) { petal(x, q.cx, q.cy, (i * Math.PI) / 4, s * 0.12, s * 0.31, s * 0.055); x.fillStyle = o.line; x.fill(); } // səkkizi də eyni rəngdə: dördlük (xaçvarı) ayrılmasın
+    poly(x, starPts(q.cx, q.cy, s * 0.15, 8, KHATAM, 22.5)); x.fillStyle = o.core; x.fill();
   }
   return c;
+}
+/** Kaşının hündürlük xəritəsi: arakəsmə çökək, lövhələr qabarıq */
+function kasiH(n = 2, size = 512) {
+  const [c, x] = canvas(size, size), s = size / n;
+  x.fillStyle = '#8c8c8c'; x.fillRect(0, 0, size, size); x.lineJoin = 'round';
+  for (const q of octCells(size, size, s)) {
+    poly(x, q.oct); x.fillStyle = '#9a9a9a'; x.fill(); x.strokeStyle = '#2a2a2a'; x.lineWidth = s * 0.035; x.stroke();
+    poly(x, q.star); x.fillStyle = '#c4c4c4'; x.fill(); x.lineWidth = s * 0.02; x.strokeStyle = '#4a4a4a'; poly(x, q.sqA); x.stroke(); poly(x, q.sqB); x.stroke();
+    poly(x, starPts(q.cx, q.cy, s * 0.15, 8, KHATAM, 22.5)); x.fillStyle = '#f4f4f4'; x.fill();
+  }
+  return c;
+}
+/** Hündürlük şəklindən normal xəritə (dikişsiz) */
+export function normalFrom(h: HTMLCanvasElement, k = 2, soft = true) {
+  const w = h.width, H = h.height, [c, x] = canvas(w, H);
+  if (soft) { const [q, y] = canvas(w / 2, H / 2); y.drawImage(h, 0, 0, w / 2, H / 2); x.drawImage(q, 0, 0, w, H); } else x.drawImage(h, 0, 0);
+  const a = x.getImageData(0, 0, w, H).data, o = x.createImageData(w, H), g = (i: number, j: number) => a[(((j + H) % H) * w + ((i + w) % w)) * 4] / 255;
+  for (let j = 0; j < H; j++) for (let i = 0; i < w; i++) {
+    const dx = (g(i - 1, j) - g(i + 1, j)) * k, dy = (g(i, j + 1) - g(i, j - 1)) * k, l = 1 / Math.hypot(dx, dy, 1), t = (j * w + i) * 4;
+    o.data[t] = (dx * l * 0.5 + 0.5) * 255; o.data[t + 1] = (dy * l * 0.5 + 0.5) * 255; o.data[t + 2] = (l * 0.5 + 0.5) * 255; o.data[t + 3] = 255;
+  }
+  x.putImageData(o, 0, 0); return c;
+}
+/** Şirənin hamarlığı: lövhə parlaq, arakəsmə tutqun (yaşıl kanal) */
+function kasiR(h: HTMLCanvasElement) {
+  const [c, x] = canvas(256, 256); x.drawImage(h, 0, 0, 256, 256); const d = x.getImageData(0, 0, 256, 256), rnd = mulberry(3);
+  for (let i = 0; i < d.data.length; i += 4) { const v = d.data[i]; d.data[i + 1] = (v < 100 ? 210 : 62) + (rnd() - 0.5) * 16; d.data[i + 2] = 0; }
+  x.putImageData(d, 0, 0); return c;
+}
+/** Hörgü daşı: sıralar yarım daş sürüşür, ona görə dərzlər yalnız T şəklində birləşir. Rəng + hündürlük (alfa) */
+export function horgu(size = 512, rows = 5) {
+  const [c, x] = canvas(size, size), g = das([226, 212, 184], 15, size, 7), rnd = mulberry(21), H = size / rows, W = size / 2;
+  x.drawImage(g, 0, 0);
+  const [hc, y] = canvas(size, size); y.fillStyle = '#b4b4b4'; y.fillRect(0, 0, size, size);
+  for (let r = 0; r < rows; r++) {
+    const off = [0.1, 0.62, 0.3, 0.85, 0.48][r % 5] * W;
+    for (let k = -1; k < 3; k++) { const v = mulberry(r * 7 + ((k + 2) % 2) * 3 + 1)(), X = off + k * W; x.fillStyle = v > 0.5 ? `rgba(255,248,228,${(v - 0.5) * 0.42})` : `rgba(120,92,58,${(0.5 - v) * 0.4})`; x.fillRect(X, r * H, W, H); y.fillStyle = `rgba(${v > 0.5 ? '255,255,255' : '90,90,90'},.18)`; y.fillRect(X, r * H, W, H); }
+    x.fillStyle = 'rgba(112,86,56,.5)'; y.fillStyle = '#303030';
+    x.fillRect(0, r * H - 1.2, size, 2.4); y.fillRect(0, r * H - 1.6, size, 3.2);
+    if (r === 0) { x.fillRect(0, size - 1.2, size, 1.2); y.fillRect(0, size - 1.6, size, 1.6); }
+    for (let k = -1; k < 3; k++) { x.fillRect(off + k * W - 1.1, r * H, 2.2, H); y.fillRect(off + k * W - 1.5, r * H, 3, H); }
+  }
+  // Köhnəlik: xırda çuxurlar
+  for (let i = 0; i < 420; i++) { const a = rnd() * size, b = rnd() * size, q = 0.6 + rnd() * 1.8; y.beginPath(); y.arc(a, b, q, 0, 7); y.fillStyle = 'rgba(60,60,60,.5)'; y.fill(); }
+  return [c, hc] as const;
+}
+/** Günbəzin bir dilimi: kaşı sıraları və yuxarı getdikcə kiçilən romblar (Teymuri üslubu) */
+function dilim() {
+  const w = 128, h = 1024, [c, x] = canvas(w, h), [hc, y] = canvas(w, h), rnd = mulberry(9);
+  x.fillStyle = '#15a09b'; x.fillRect(0, 0, w, h); y.fillStyle = '#b0b0b0'; y.fillRect(0, 0, w, h);
+  for (let j = 0; j < h; j += 13) { const v = rnd(); x.fillStyle = v > 0.5 ? `rgba(120,240,220,${(v - 0.5) * 0.3})` : `rgba(0,40,70,${(0.5 - v) * 0.4})`; x.fillRect(0, j, w, 13); x.fillStyle = 'rgba(4,60,72,.4)'; x.fillRect(0, j, w, 1.6); y.fillStyle = '#505050'; y.fillRect(0, j, w, 2); }
+  let v = h - 46; for (let r = 46; r > 7; r *= 0.93) {
+    const R = (k: number): [number, number][] => [[w / 2, v - r * 1.55 * k], [w / 2 + r * 0.86 * k, v], [w / 2, v + r * 1.55 * k], [w / 2 - r * 0.86 * k, v]];
+    poly(x, R(1)); x.fillStyle = '#f0e3c0'; x.fill(); poly(x, R(0.86)); x.fillStyle = '#1b3f8f'; x.fill(); poly(x, R(0.5)); x.fillStyle = '#15a09b'; x.fill(); poly(x, starPts(w / 2, v, r * 0.24, 8, KHATAM, 0)); x.fillStyle = '#efc15a'; x.fill();
+    poly(y, R(1)); y.fillStyle = '#404040'; y.fill(); poly(y, R(0.88)); y.fillStyle = '#e4e4e4'; y.fill();
+    v -= r * 1.55 * 1.98;
+  }
+  return [c, hc] as const;
+}
+/** Budaqcıq: bir neçə yarpaqlı şəffaf şəkil. Sol alt küncdə dolu ləkə var (tacın özəyi üçün) */
+export function budaq(kind: 'yarpaq' | 'serv' | 'cicek' = 'yarpaq', size = 256) {
+  const [c, x] = canvas(size, size), rnd = mulberry(kind.length * 5 + 2), S = size / 256;
+  const lf = (cx: number, cy: number, a: number, l: number, w: number, v: number) => { petal(x, cx, cy, a, 0, l, w); const g = x.createLinearGradient(cx, cy, cx + Math.cos(a) * l, cy + Math.sin(a) * l), t = Math.round(150 + v * 90); g.addColorStop(0, `rgb(${t * 0.72},${t * 0.78},${t * 0.68})`); g.addColorStop(1, `rgb(${t},${t},${t * 0.92})`); x.fillStyle = g; x.fill(); };
+  if (kind === 'serv') for (let i = 0; i < 150; i++) { const y = 236 - rnd() * 190, k = (236 - y) / 190, sp = (1 - k) * 62 + 8; lf((128 + (rnd() - 0.5) * sp) * S, y * S, -Math.PI / 2 + (rnd() - 0.5) * 1.5, (24 + rnd() * 26) * S, (3 + rnd() * 3.5) * S, rnd()); }
+  else if (kind === 'cicek') for (let i = 0; i < 60; i++) { const a = rnd() * 6.28, r = Math.sqrt(rnd()) * 92; const cx = (132 + Math.cos(a) * r) * S, cy = (124 + Math.sin(a) * r) * S, v = rnd(), q = (9 + rnd() * 8) * S; for (let k = 0; k < 5; k++) lf(cx, cy, (k / 5) * 6.283 + v * 3, q * 1.5, q * 0.9, 0.55 + v * 0.45); }
+  else { x.strokeStyle = 'rgb(120,110,84)'; x.lineWidth = 4 * S; x.beginPath(); x.moveTo(128 * S, 252 * S); x.quadraticCurveTo(122 * S, 130 * S, 130 * S, 48 * S); x.stroke(); for (let i = 0; i < 17; i++) { const t = i / 16, y = 236 - t * 176, sd = i % 2 ? 1 : -1; lf(127 * S, y * S, i === 16 ? -Math.PI / 2 : -Math.PI / 2 + sd * (0.95 - t * 0.35), (60 - t * 14 + rnd() * 12) * S, (23 - t * 5) * S, rnd()); } }
+  if (kind !== 'yarpaq') { x.fillStyle = 'rgb(150,155,140)'; x.fillRect(0, size * 0.92, size * 0.08, size * 0.08); }
+  return c;
+}
+/** Yarpaq materialı: tacın yumşaq işıqlanması üçün üz istiqaməti çevrilmir */
+export function yarpaqMat(kind: 'yarpaq' | 'serv' | 'cicek', extra?: (s: THREE.WebGLProgramParametersWithUniforms) => void) {
+  const t = tex(budaq(kind)); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+  const m = new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.82, envMapIntensity: 0.5, vertexColors: kind !== 'yarpaq' });
+  m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0')); extra?.(s); };
+  m.customProgramCacheKey = () => 'yarpaq' + (extra ? 1 : 0);
+  return m;
+}
+/** Tac: dolu özək və ətrafında budaqcıq lövhələri. at(i) → mövqe, istiqamət, ölçü, işıq payı */
+export function tac(n: number, at: (i: number, r: () => number) => { p: THREE.Vector3; d: THREE.Vector3; s: number; l: number }, core: THREE.BufferGeometry, coreL: (y: number) => number, seedV = 5) {
+  const pos: number[] = [], nor: number[] = [], uv: number[] = [], cl: number[] = [], rnd = mulberry(seedV), X = new THREE.Vector3(), Y = new THREE.Vector3(), R = new THREE.Vector3();
+  const cg = core.index ? core.toNonIndexed() : core, cp = cg.attributes.position, cn = cg.attributes.normal;
+  for (let i = 0; i < cp.count; i++) { pos.push(cp.getX(i), cp.getY(i), cp.getZ(i)); nor.push(cn.getX(i), cn.getY(i), cn.getZ(i)); uv.push(0.04, 0.04); const l = coreL(cp.getY(i)); cl.push(l, l, l); }
+  for (let i = 0; i < n; i++) {
+    const { p, d, s, l } = at(i, rnd); R.set(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).normalize(); Y.copy(d).addScaledVector(R, 0.7).normalize(); X.crossVectors(Y, R).normalize();
+    for (const [a, b] of [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]]) { pos.push(p.x + X.x * a * s * 0.5 + Y.x * (b - 0.35) * s, p.y + X.y * a * s * 0.5 + Y.y * (b - 0.35) * s, p.z + X.z * a * s * 0.5 + Y.z * (b - 0.35) * s); nor.push(d.x, d.y, d.z); uv.push(a * 0.455 + 0.545, b); cl.push(l, l, l); }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(cl, 3));
+  return g;
 }
 /** Daş: xırda dənəli əhəngdaşı (dikişsiz) */
 export function das(base = [232, 220, 196], amp = 14, size = 256, seedV = 7) {
@@ -152,6 +251,8 @@ export function doseme(size = 1024, light = '#e9dfca', dark = '#17326f', mid = '
   x.fillStyle = light; x.fillRect(0, 0, size, size);
   const ring = (r: number, color: string, w: number) => { poly(x, oct(r * m)); x.strokeStyle = color; x.lineWidth = w * m; x.stroke(); };
   ring(0.98, dark, 0.05); ring(0.9, gold, 0.012); ring(0.8, mid, 0.05); ring(0.72, gold, 0.008); ring(0.55, dark, 0.02);
+  const pt = x.createPattern(kasi({ bg: mid, star: dark, line: '#efe3c6', core: gold, rhomb: gold }, 2, Math.round(size / 9)), 'repeat')!;
+  { const [a, b] = [0.945, 0.835]; x.save(); x.beginPath(); for (const r of [a, b]) { oct(r * m).forEach(([p, q], i) => (i ? x.lineTo(p, q) : x.moveTo(p, q))); x.closePath(); } x.clip('evenodd'); x.fillStyle = pt; x.fillRect(0, 0, size, size); x.restore(); }
   // Aralıq kəmər: kiçik ulduzlar
   for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2 + Math.PI / 16; poly(x, starPts(m + 0.63 * m * Math.cos(a), m + 0.63 * m * Math.sin(a), 0.035 * m, 8, KHATAM, (a * 180) / Math.PI)); x.fillStyle = i % 2 ? mid : dark; x.fill(); }
   poly(x, oct(0.5 * m)); x.fillStyle = dark; x.fill();
@@ -198,10 +299,11 @@ export function icheri(w: number, sp: number, top: number) {
   return c;
 }
 /** Kitab üzü: çərçivə, künclər, adın öz möhürü və sərlövhə */
-export function uz(o: { seed: string; basliq: string; alt?: string; bg: string; ink: string; acc: string }, w = 512, h = 716) {
-  const [c, x] = canvas(w, h);
+export function uz(o: { seed: string; basliq: string; alt?: string; bg: string; ink: string; acc: string }, W = 512, H = 716, relief = false) {
+  const [c, x] = canvas(W, H), w = 512, h = (512 * H) / W; x.scale(W / 512, W / 512);
+  if (relief) o = { ...o, bg: 'rgb(150,140,0)', ink: 'rgb(70,96,120)', acc: 'rgb(40,66,215)' }; // R: basma dərinliyi, G: hamarlıq, B: qızıl
   x.fillStyle = o.bg; x.fillRect(0, 0, w, h);
-  const g = x.createRadialGradient(w * 0.4, h * 0.3, 20, w / 2, h / 2, h * 0.75); g.addColorStop(0, 'rgba(255,255,255,.13)'); g.addColorStop(1, 'rgba(0,0,0,.28)'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  const g = x.createRadialGradient(w * 0.4, h * 0.3, 20, w / 2, h / 2, h * 0.75); g.addColorStop(0, 'rgba(255,255,255,.13)'); g.addColorStop(1, 'rgba(0,0,0,.28)'); if (relief) x.fillStyle = x.createPattern(deri(), 'repeat')!; else x.fillStyle = g; x.fillRect(0, 0, w, h);
   x.strokeStyle = o.acc; x.globalAlpha = 0.9; x.lineWidth = 5; x.strokeRect(28, 28, w - 56, h - 56); x.lineWidth = 1.6; x.strokeRect(40, 40, w - 80, h - 80);
   x.globalAlpha = 1; x.fillStyle = o.acc;
   for (const [a, b] of [[28, 28], [w - 28, 28], [28, h - 28], [w - 28, h - 28]]) { poly(x, starPts(a, b, 15, 8, KHATAM, 0)); x.fill(); }
@@ -211,12 +313,35 @@ export function uz(o: { seed: string; basliq: string; alt?: string; bg: string; 
   x.globalAlpha = 1;
   for (const f of s.fills) { x.fillStyle = f.tone === 2 ? o.acc : f.tone === 0 ? o.acc : o.ink; x.fill(new Path2D(f.d)); }
   x.restore();
+  // Medalyonun üstündə və altında kiçik asma (Məmlük cildlərindəki kimi)
+  x.fillStyle = x.strokeStyle = o.acc; x.lineWidth = 2; for (const [y, d] of [[h * 0.37 - 184, -1], [h * 0.37 + 184, 1]]) { poly(x, starPts(w / 2, y, 11, 8, KHATAM, 0)); x.fill(); x.beginPath(); x.moveTo(w / 2, y - d * 15); x.lineTo(w / 2, y - d * 26); x.stroke(); }
   x.fillStyle = o.ink; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
   let fs = 46; const lines: string[] = [];
   const wrap = () => { lines.length = 0; let cur = ''; for (const wd of o.basliq.split(' ')) { const t = cur ? `${cur} ${wd}` : wd; if (x.measureText(t).width > w - 116 && cur) { lines.push(cur); cur = wd; } else cur = t; } lines.push(cur); };
   do { x.font = `600 ${fs}px "Reem Kufi Variable", "Readex Pro Variable", sans-serif`; wrap(); fs -= 3; } while ((lines.length > 3 || lines.some((l) => x.measureText(l).width > w - 100)) && fs > 24);
   const y0 = h * 0.785 - ((lines.length - 1) * fs * 1.15) / 2;
   lines.forEach((l, i) => x.fillText(l, w / 2, y0 + i * (fs + 3) * 1.15));
+  return c;
+}
+let deriC: HTMLCanvasElement | null = null;
+/** Dəri toxuması: yalnız dərinlik kanalını tərpədir */
+function deri() { if (deriC) return deriC; const [c, x] = canvas(128, 128), rnd = mulberry(44); for (let i = 0; i < 1500; i++) { x.fillStyle = rnd() > 0.5 ? 'rgba(210,150,0,.35)' : 'rgba(95,150,0,.35)'; x.beginPath(); x.arc(rnd() * 128, rnd() * 128, 0.8 + rnd() * 1.6, 0, 7); x.fill(); } return (deriC = c); }
+/** Məscid çırağının minası: gövdədə çiçəkli medalyonlar, boğazda ulduzlar. Yazı imitasiyası yoxdur */
+export function mina() {
+  const [c, x] = canvas(1024, 512); x.fillStyle = '#fbf3df'; x.fillRect(0, 0, 1024, 512);
+  const band = (y: number, h: number, col: string) => { x.fillStyle = col; x.fillRect(0, y, 1024, h); };
+  // Şəkildə yuxarı = boğazın ağzı
+  band(0, 26, '#1b3f8f'); band(26, 6, '#d9a63e'); band(176, 8, '#d9a63e'); band(184, 34, '#1b3f8f'); band(218, 8, '#d9a63e'); band(430, 8, '#d9a63e'); band(478, 34, '#d9a63e');
+  for (let i = 0; i < 8; i++) {
+    const cx = i * 128 + 64; poly(x, starPts(cx, 104, 40, 8, KHATAM, 0)); x.fillStyle = '#1b3f8f'; x.fill(); poly(x, starPts(cx, 104, 22, 8, KHATAM, 22.5)); x.fillStyle = '#e8b54c'; x.fill();
+    for (const d of [-1, 1]) { petal(x, cx + 64, 104, (Math.PI / 2) * d, 6, 58, 13); x.fillStyle = '#128f8b'; x.fill(); } x.beginPath(); x.arc(cx + 64, 104, 9, 0, 7); x.fillStyle = '#b8263d'; x.fill();
+    poly(x, starPts(cx, 201, 11, 8, KHATAM, 0)); x.fillStyle = '#f3cf7a'; x.fill();
+  }
+  for (let i = 0; i < 4; i++) {
+    const cx = i * 256 + 128, cy = 328; x.beginPath(); x.arc(cx, cy, 84, 0, 7); x.fillStyle = '#1b3f8f'; x.fill(); x.lineWidth = 6; x.strokeStyle = '#d9a63e'; x.stroke();
+    for (let k = 0; k < 8; k++) { petal(x, cx, cy, (k * Math.PI) / 4, 20, 74, 17); x.fillStyle = '#f6ead0'; x.fill(); } poly(x, starPts(cx, cy, 24, 8, KHATAM, 22.5)); x.fillStyle = '#e8b54c'; x.fill();
+    for (let k = -2; k <= 2; k++) { petal(x, (cx + 128) % 1024, 328 + k * 34, k % 2 ? 0.5 : 2.64, 0, 34, 10); x.fillStyle = k % 2 ? '#128f8b' : '#b8263d'; x.fill(); }
+  }
   return c;
 }
 /** Tağın alnındakı il lövhəsi */
@@ -233,19 +358,55 @@ export function mulberry(a: number) { return () => { a |= 0; a = (a + 0x6d2b79f5
 export { seal, toPath };
 
 /* ---------- Materiallar ---------- */
+/** Səthlərə ortaq əlavə: iri çalar ləkələri, bina üçün künc kölgəsi (AO), istəyə görə dünya koordinatlı hörgü */
+export const SETH = { uAO: { value: 0 } };
+const AO = /* glsl */ `
+  float kolge(vec3 p){ if(uAO<.5) return 1.; float a=atan(p.x,p.z),k=floor(a/.7853982+.5)*.7853982; vec2 dr=vec2(sin(k),cos(k)); float d=dot(p.xz,dr),u=abs(dot(p.xz,vec2(dr.y,-dr.x))),y=abs(p.y)-1.2,o=1.;
+    if(y<8.45&&d<9.7){ o*=1.-.62*smoothstep(6.9,8.35,y); o*=mix(.68,1.,smoothstep(-.1,1.5,y)); if(u<1.8&&y<5.8) o*=mix(.38,1.,smoothstep(7.9,9.1,d)); if(d<9.38) o*=mix(1.,.72,smoothstep(3.35,3.,u)*step(1.7,u)*smoothstep(7.8,7.2,y)); }
+    if(y<.12&&d>9.) o*=mix(.5,1.,smoothstep(9.3,10.9,d));
+    if(y>9.2&&d<7.) { o*=mix(.62,1.,smoothstep(10.05,11.,y)); o*=1.-.5*smoothstep(11.7,12.55,y)*step(y,12.7); }
+    if(y>12.7) o*=mix(.72,1.,smoothstep(12.8,14.4,y));
+    return o; }`;
+export function seth<T extends THREE.MeshStandardMaterial>(m: T, stone?: { map: THREE.Texture; h: THREE.Texture; k: number }): T {
+  m.onBeforeCompile = (s) => {
+    s.uniforms.uAO = SETH.uAO; if (stone) { s.uniforms.tS = { value: stone.map }; s.uniforms.tH = { value: stone.h }; }
+    s.vertexShader = 'varying vec3 vW;\n' + s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+      { vec4 w=vec4(transformed,1.);
+      #ifdef USE_INSTANCING
+        w=instanceMatrix*w;
+      #endif
+      vW=(modelMatrix*w).xyz; }`);
+    s.fragmentShader = `varying vec3 vW; uniform float uAO; ${stone ? 'uniform sampler2D tS,tH; vec2 sUv;' : ''}
+      float hs(vec3 p){ return fract(sin(dot(p,vec3(12.99,78.23,37.72)))*43758.55); }
+      float ns(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(hs(i),hs(i+vec3(1,0,0)),f.x),mix(hs(i+vec3(0,1,0)),hs(i+vec3(1,1,0)),f.x),f.y),mix(mix(hs(i+vec3(0,0,1)),hs(i+vec3(1,0,1)),f.x),mix(hs(i+vec3(0,1,1)),hs(i+vec3(1,1,1)),f.x),f.y),f.z); }
+      ${AO}\n` + s.fragmentShader.replace('#include <map_fragment>', `${stone ? `vec3 wn=normalize(inverseTransformDirection(normalize(vNormal),viewMatrix)); vec2 tg=normalize(vec2(wn.z,-wn.x)+1e-5);
+        sUv=(abs(wn.y)>.75?vW.xz:vec2(dot(vW.xz,tg),vW.y))*${stone.k.toFixed(3)}; diffuseColor*=texture2D(tS,sUv);` : '#include <map_fragment>'}
+        { float n=ns(vW*.55)*.6+ns(vW*1.9)*.4; diffuseColor.rgb*=mix(vec3(.86,.85,.88),vec3(1.09,1.07,1.02),n); diffuseColor.rgb*=mix(vec3(.4,.35,.46),vec3(1.),kolge(vW)); }`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        ${stone ? `{ vec2 dx=dFdx(sUv),dy=dFdy(sUv); float h=texture2D(tH,sUv).r; vec2 dH=vec2(texture2D(tH,sUv+dx).r-h,texture2D(tH,sUv+dy).r-h)*.035;
+          vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx); float dt=dot(sx,r1); normal=normalize(abs(dt)*normal-sign(dt)*(dH.x*r1+dH.y*r2)); }` : ''}`);
+  };
+  m.customProgramCacheKey = () => 'seth' + (stone ? stone.k : 0);
+  return m;
+}
 export function materials() {
-  const M = THREE.MeshStandardMaterial;
-  const stoneTex = tex(das(), true, 0.32);
-  const bandTex = tex(kasi({ bg: '#0f7f86', star: '#1b3f8f', line: '#f3e7c9', core: '#dca640', rhomb: '#dca640' }, 2), true, 0.62);
-  const deepTex = tex(kasi({ bg: '#17326f', star: '#138e8c', line: '#e9dcb9', core: '#f0c25c', rhomb: '#0f6f78' }, 2), true, 0.5);
+  const M = THREE.MeshStandardMaterial, big = matchMedia('(min-width: 821px)').matches, kS = big ? 1024 : 512;
+  const stoneTex = tex(das(), true, 0.32), [hc, hh] = horgu(big ? 1024 : 512), hT = { map: tex(hc), h: tex(hh, false), k: 0.32 };
+  const kh = kasiH(2, 512), nT = normalFrom(kh, 2.4), rT = kasiR(kh);
+  const kas = (o: KasiReng, r: number) => seth(new M({ map: tex(kasi(o, 2, kS), true, r), normalMap: tex(nT, false, r), roughnessMap: tex(rT, false, r), roughness: 1, metalness: 0.03, envMapIntensity: 1.25 }));
+  const [gc, gh] = dilim(), gb = (c: HTMLCanvasElement, srgb: boolean) => { const t = tex(c, srgb); t.repeat.set(32, 1); t.wrapT = THREE.ClampToEdgeWrapping; return t; };
   return {
-    das: new M({ map: stoneTex, roughness: 0.94, metalness: 0 }),
-    dasT: new M({ map: stoneTex, color: '#d8c6a4', roughness: 0.95 }),
-    kasi: new M({ map: bandTex, roughness: 0.32, metalness: 0.05, envMapIntensity: 1.2 }),
-    kasiT: new M({ map: deepTex, roughness: 0.34, metalness: 0.05, envMapIntensity: 1.2 }),
-    gunbez: new M({ color: PAL.firuze, roughness: 0.26, metalness: 0.08, envMapIntensity: 1.35 }),
+    das: seth(new M({ roughness: 0.9, metalness: 0 }), hT),
+    dasT: seth(new M({ map: stoneTex, color: '#d8c6a4', roughness: 0.92 })),
+    /** Dəyirmi hissələr üçün hörgüsüz yonma daş */
+    sutun: seth(new M({ map: stoneTex, color: '#f4ead2', roughness: 0.72 })),
+    kasi: kas({ bg: '#0f7f86', star: '#1b3f8f', line: '#f3e7c9', core: '#e2ac45', rhomb: '#dca640' }, 0.62),
+    kasiT: kas({ bg: '#17326f', star: '#128f8b', line: '#e9dcb9', core: '#f0c25c', rhomb: '#0f6f78' }, 0.5),
+    oyma: nT,
+    gunbez: seth(new M({ map: gb(gc, true), normalMap: gb(normalFrom(gh, 1.6), false), normalScale: new THREE.Vector2(0.6, 0.6), roughness: 0.24, metalness: 0.05, envMapIntensity: 1.35 })),
+    firuze: new M({ color: PAL.firuze, roughness: 0.24, metalness: 0.08, envMapIntensity: 1.35 }),
     qizil: new M({ color: '#e0a93f', roughness: 0.28, metalness: 0.92, envMapIntensity: 1.7 }),
-    isiq: new M({ color: '#3a2a14', emissive: '#ffc163', emissiveIntensity: 1, roughness: 1 }),
+    isiq: new M({ color: '#3a2a14', emissive: '#ffb95a', emissiveIntensity: 1, roughness: 1 }),
   };
 }
 export type Mats = ReturnType<typeof materials>;

@@ -1,7 +1,7 @@
 // Ana səhifənin 3D səyahəti. Sürüşmə kameranı bina ətrafında, içəridə, tağların arasında və bağda gəzdirir.
 // Mətnlər həmişə adi HTML-dir: 3D işləməsə də (köhnə cihaz, "az hərəkət", ayardan söndürmə) səhifə tam oxunur.
 import * as THREE from 'three';
-import { clamp, col, damp, environment, lerp, materials, smooth, uz } from './kit';
+import { SETH, clamp, damp, environment, lerp, materials, smooth } from './kit';
 import { hills, makeSky, makeWater } from './sky';
 import { AP, makePavilion } from './pavilion';
 import { makeHall, type Volume } from './hall';
@@ -21,6 +21,15 @@ export async function mountHome(canvas: HTMLCanvasElement, still: boolean) {
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(42, 1, 0.1, 900);
   scene.environment = environment(renderer);
   const sky = makeSky(scene, mobile), mats = materials();
+  /* Parıltı (bloom): yalnız güclü ekranlarda. Telefonda və yavaş cihazda birbaşa çəkilir */
+  type Post = { render(): void; setSize(w: number, h: number): void; setPixelRatio(r: number): void; dispose(): void };
+  let post: Post | null = null;
+  const bloom = async () => {
+    if (still || mobile || coarse) return;
+    const [{ EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }] = await Promise.all([import('three/examples/jsm/postprocessing/EffectComposer.js'), import('three/examples/jsm/postprocessing/RenderPass.js'), import('three/examples/jsm/postprocessing/UnrealBloomPass.js'), import('three/examples/jsm/postprocessing/OutputPass.js')]);
+    const c = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
+    c.addPass(new RenderPass(scene, cam)); c.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.24, 0.6, 1.6)); c.addPass(new OutputPass()); c.setPixelRatio(dpr); c.setSize(vw, vh); post = c; dirty = true;
+  };
   Object.assign(sky.sun.shadow.camera, { left: -26, right: 26, top: 30, bottom: -20, near: 5, far: 130 });
   sky.sun.castShadow = true; sky.sun.shadow.mapSize.setScalar(mobile ? 1024 : 2048); sky.sun.shadow.bias = -0.0006; sky.sun.shadow.normalBias = 0.05;
 
@@ -52,7 +61,7 @@ export async function mountHome(canvas: HTMLCanvasElement, still: boolean) {
   const secs = [...document.querySelectorAll<HTMLElement>('[data-stage]')], names = secs.map((s) => s.dataset.stage as Stage);
   let marks: { s: number; e: number }[] = [], vw = 1, vh = 1, dprMax = Math.min(devicePixelRatio || 1, mobile ? 1.6 : 1.75), dpr = dprMax;
   const measure = () => { const y = scrollY; marks = secs.map((s) => { const r = s.getBoundingClientRect(), a = r.top + y; return { s: a, e: Math.max(a, a + r.height - vh) }; }); };
-  const resize = () => { vw = canvas.clientWidth; vh = canvas.clientHeight; cam.aspect = vw / vh; renderer.setPixelRatio(dpr); renderer.setSize(vw, vh, false); measure(); shadow = true; dirty = true; };
+  const resize = () => { vw = canvas.clientWidth; vh = canvas.clientHeight; cam.aspect = vw / vh; renderer.setPixelRatio(dpr); renderer.setSize(vw, vh, false); post?.setPixelRatio(dpr); post?.setSize(vw, vh); measure(); shadow = true; dirty = true; };
   /** Mövqe: cüt ədədlər bölmənin içi, tək ədədlər iki bölmənin arası */
   const journey = () => {
     const y = scrollY; let j = 0;
@@ -69,11 +78,11 @@ export async function mountHome(canvas: HTMLCanvasElement, still: boolean) {
   const pose = (st: Stage, p: number): Pose => {
     const w = P(), n = night0();
     switch (st) {
-      case 'giris': { const [a, b] = orbit(-0.2, w ? 50 : 80, 5.4, w ? 9.6 : 9.5); return { p: a, t: b, fx: w ? 0.225 : 0, fy: w ? 0.02 : 0.015, fov: 42, tod: n ? 4 : 0 }; }
-      case 'bugun': { const [a, b] = orbit(-0.62, w ? 50 : 66, 12, 8.6); return { p: a, t: b, fx: 0, fy: w ? 0.13 : 0.2, fov: 42, tod: n ? 4 : 1 }; }
+      case 'giris': { const [a, b] = orbit(-0.2, w ? 50 : 80, 5.4, w ? 9.6 : 9.5); return { p: a, t: b, fx: w ? 0.225 : 0, fy: w ? 0.02 : -0.02, fov: 42, tod: n ? 4 : 0 }; }
+      case 'bugun': { const [a, b] = orbit(-0.62, w ? 62 : 86, 12.5, w ? 10.4 : 9.4); return { p: a, t: b, fx: 0, fy: w ? 0.1 : 0.2, fov: 42, tod: n ? 4 : 1 }; }
       case 'qapilar': { const g = gateAt(p), [a, b] = orbit((g * Math.PI) / 4, w ? 27 : 42, 4.8, w ? 6.4 : 7.4, 3); return { p: a, t: b, fx: w ? 0.17 : 0, fy: w ? 0 : 0.25, fov: 42, tod: n ? 4 : 1.2 + clamp(p) * 1.8 }; }
-      case 'ref': { const a = hall ? hall.angle(volAt(p)) : 0; return { p: new THREE.Vector3(-Math.sin(a) * (w ? 1.1 : 2.4), 2.75, Math.cos(a) * (w ? 1.1 : 2.4)), t: new THREE.Vector3(Math.sin(a) * 6, 2.45, -Math.cos(a) * 6), fx: w ? 0.18 : 0, fy: w ? 0 : 0.2, fov: w ? 44 : 60, tod: 2 }; }
-      case 'nur': { const a = smooth(p) * 0.22; return { p: new THREE.Vector3(0, 1.5, 0), t: new THREE.Vector3(Math.sin(a) * 1.1, 14, -Math.cos(a) * 1.1), fx: 0, fy: 0, fov: w ? 78 : 88, tod: 4 }; }
+      case 'ref': { const a = hall ? hall.angle(volAt(p)) : 0; return { p: new THREE.Vector3(-Math.sin(a) * (w ? 1.1 : 2.4), 2.75, Math.cos(a) * (w ? 1.1 : 2.4)), t: new THREE.Vector3(Math.sin(a) * 6, 2.45, -Math.cos(a) * 6), fx: w ? 0.225 : 0, fy: w ? 0 : 0.2, fov: w ? 43 : 60, tod: 2 }; }
+      case 'nur': { const a = smooth(p) * 0.22; return { p: new THREE.Vector3(Math.sin(a - 0.11) * -3.4, 1.7, 3.4), t: new THREE.Vector3(0, w ? 11.5 : 11, -5), fx: 0, fy: 0, fov: w ? 60 : 72, tod: 4 }; }
       case 'zaman': { const z = 9.5 - hold(p, yearEls.length || 1) * GAP; return { p: new THREE.Vector3(Math.sin(p * 9) * 0.35, 3, z), t: new THREE.Vector3(0, w ? 5.3 : 5, z - 14), fx: 0, fy: w ? 0.05 : 0.1, fov: w ? 50 : 62, tod: 4 + clamp((p - 0.35) / 0.65) * 0.72 }; }
       default: { const a = 0.35 + p * 0.7; return { p: new THREE.Vector3(Math.sin(a) * (w ? 15 : 25), 4.2, Math.cos(a) * (w ? 15 : 25)), t: new THREE.Vector3(0, 4, 0), fx: w ? 0.24 : 0, fy: w ? 0 : 0.27, fov: 40, tod: n ? 4 : 5 }; }
     }
@@ -104,7 +113,7 @@ export async function mountHome(canvas: HTMLCanvasElement, still: boolean) {
     if (!ready() && WORLD[st] !== 'cole') { while (steps.length) steps.shift()!(); }
     const w = WORLD[st];
     if (w !== world) {
-      world = w; cole.visible = w === 'cole'; salon.visible = w === 'salon'; yol.visible = w === 'yol'; bag.visible = w === 'bag'; hl.visible = w !== 'salon';
+      world = w; SETH.uAO.value = w === 'cole' ? 1 : 0; cole.visible = w === 'cole'; salon.visible = w === 'salon'; yol.visible = w === 'yol'; bag.visible = w === 'bag'; hl.visible = w !== 'salon';
       sky.visible(w !== 'salon'); sky.hemi.visible = w !== 'salon'; scene.fog!.name = ''; (yol.visible ? yol : bag).add(wide.mesh); shadow = true;
       const b = w === 'bag'; Object.assign(sky.sun.shadow.camera, b ? { left: -9, right: 9, top: 10, bottom: -6 } : { left: -26, right: 26, top: 30, bottom: -20 }); sky.sun.shadow.camera.updateProjectionMatrix(); sky.sun.castShadow = w !== 'yol';
     }
@@ -140,9 +149,9 @@ export async function mountHome(canvas: HTMLCanvasElement, still: boolean) {
     }
     if (world === 'bag') { const g = cur === 'bag' ? clamp(0.12 + (Math.max(0, scrollY - marks[i].s) / Math.max(1, marks[i].e - marks[i].s)) * 1.02) : 0.02 + smooth((f - 0.5) / 0.5) * 0.1; treeG = still ? 1 : damp(treeG, g, 2.2, dt); if (Math.abs(treeG - g) > 0.002) shadow = true; tree.grow(treeG, still ? 0 : 0.07, time); }
 
-    water.tick(time); wide.tick(time); sky.tick(time, dpr);
+    water.tick(time); wide.tick(time); sky.tick(time, dpr); if (world === 'cole') pav.tick(time, (vh * dpr) / (2 * Math.tan((ps.fov * Math.PI) / 360)), sky.state.night);
     if (shadow) { renderer.shadowMap.needsUpdate = true; shadow = false; }
-    renderer.render(scene, cam);
+    if (post) post.render(); else renderer.render(scene, cam);
   }
 
   /* ---------- Kadr dövrü ---------- */
@@ -163,11 +172,11 @@ export async function mountHome(canvas: HTMLCanvasElement, still: boolean) {
     if (Math.abs(jt - j) > 2.2) j = jt - Math.sign(jt - j) * 0.35;
     j = rest ? jt : damp(j, jt, 7, dt);
     frame(dt, now / 1000);
-    if (!rest) { if (raw > 0.03) slow++; else fast++; if (slow + fast > 50) { if (slow > 28 && dpr > 0.8) { dpr = Math.max(0.8, dpr * 0.82); renderer.setPixelRatio(dpr); renderer.setSize(vw, vh, false); } slow = fast = 0; } }
+    if (!rest) { if (raw > 0.03) slow++; else fast++; if (slow + fast > 50) { if (slow > 28 && post) { post.dispose(); post = null; } else if (slow > 28 && dpr > 0.8) { dpr = Math.max(0.8, dpr * 0.82); renderer.setPixelRatio(dpr); renderer.setSize(vw, vh, false); } slow = fast = 0; } }
     if (steps.length && now > 1200) steps.shift()!();
   };
   const play = () => { const on = !document.hidden; if (on === run && raf) return; run = on; if (on) { prev = performance.now(); raf = requestAnimationFrame(loop); } else { cancelAnimationFrame(raf); raf = 0; } };
-  run = false; play(); document.addEventListener('visibilitychange', play);
+  run = false; play(); setTimeout(() => { bloom().catch(() => {}); }, 900); document.addEventListener('visibilitychange', play);
   let lw = innerWidth; addEventListener('resize', () => { if (coarse && innerWidth === lw && Math.abs(canvas.clientHeight - vh) < 2) { measure(); return; } lw = innerWidth; resize(); });
   new ResizeObserver(() => measure()).observe(document.body);
   new MutationObserver(() => { dirty = true; shadow = true; tShadow = -1; }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
@@ -191,4 +200,3 @@ export async function mountHome(canvas: HTMLCanvasElement, still: boolean) {
   document.querySelectorAll<HTMLElement>('[data-goto]').forEach((b) => b.addEventListener('click', () => { const [st, k] = b.dataset.goto!.split(':'); go(st as Stage, Number(k)); }));
   if (location.hostname === 'localhost') (window as unknown as { __w: unknown }).__w = { get j() { return j; }, renderer, frame, get marks() { return marks; } };
 }
-void col; void uz;
