@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { archInto, band, extrude, finial, khatamShape, lovhe, rect, type Mats } from './kit';
 
 export const GAP = 7.5;
-export function makeColonnade(mats: Mats, years: string[]) {
+export function makeColonnade(mats: Mats, years: string[], mobile = false) {
   const root = new THREE.Group(), real = new THREE.Group(), M4 = new THREE.Matrix4(), n = years.length + 1;
   const W = 10.6, H = 7.2;
   const s = band(rect(new THREE.Shape(), -W / 2, 0, W, H), archInto(new THREE.Path(), 5.6, 3.2, 5.7));
@@ -34,6 +34,13 @@ export function makeColonnade(mats: Mats, years: string[]) {
   const last = finial(mats.qizil, 1.3); last.position.set(0, H + 0.8, -(n - 1) * GAP - 0.5); real.add(last);
   root.add(real);
   const mir = real.clone(true); mir.scale.y = -1; root.add(mir);
+  /* Zəncir (isnad): tağdan tağa keçir, halqalar sürüşdükcə bir-bir işıqlanır */
+  const uZ = { value: 20 }, lk = new THREE.TorusGeometry(0.078, 0.019, 5, 10); lk.scale(1.45, 1, 1); lk.rotateY(Math.PI / 2);
+  const per = mobile ? 30 : 42, zc = new THREE.MeshStandardMaterial({ color: '#c08a2c', metalness: 0.85, roughness: 0.32, envMapIntensity: 1.3 });
+  zc.onBeforeCompile = (s) => { s.uniforms.uZ = uZ; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vZ;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvZ=(instanceMatrix*vec4(position,1.)).z;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uZ; varying float vZ;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n{ float d=vZ-uZ; totalEmissiveRadiance+=vec3(1.,.62,.2)*(smoothstep(-.25,.25,d)*.42+exp(-d*d*1.4)*1.3); }'); };
+  const halqa = new THREE.InstancedMesh(lk, zc, (n - 1) * per * 2), E = new THREE.Euler(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S = new THREE.Vector3(1, 1, 1); let hi = 0;
+  for (let i = 0; i < n - 1; i++) for (const x of [-2.72, 2.72]) for (let j = 0; j < per; j++) { const u = (j + 0.5) / per, z = -i * GAP - u * GAP, y = 4.75 - 4 * 0.95 * u * (1 - u), sl = (-4 * 0.95 * (1 - 2 * u)) / GAP; Q.setFromEuler(E.set(Math.atan(sl), 0, 0)); Q.multiply(new THREE.Quaternion().setFromAxisAngle(V.set(0, 0, 1), j % 2 ? Math.PI / 2 : 0)); halqa.setMatrixAt(hi++, M4.compose(V.set(x, y, z), Q, S)); }
+  root.add(halqa);
   root.traverse((o) => { if ((o as THREE.InstancedMesh).isInstancedMesh) (o as THREE.InstancedMesh).computeBoundingSphere(); });
-  return { root, length: (n - 1) * GAP };
+  return { root, length: (n - 1) * GAP, /** Zəncir k-cı hadisənin tağına qədər işıqlanır */ zencir(k: number) { uZ.value = -k * GAP - 2.4; } };
 }

@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { AP } from './pavilion';
-import { archInto, archShape, band, belt, col, damp, doseme, dome, extrude, halo, mina, mulberry, octa, rect, semse, tex, uz, type Mats } from './kit';
+import { archInto, archShape, band, belt, col, damp, doseme, dome, extrude, halo, mina, mulberry, octa, sebekeTor, suse, rect, semse, tex, uz, type Mats } from './kit';
 
 export interface Volume { seed: string; basliq: string; bg: string; ink: string; acc: string }
 const R = 15, WH = 9, FW = 2 * R * Math.tan(Math.PI / 8);
@@ -20,7 +20,9 @@ export function makeHall(mats: Mats, vols: Volume[], mobile: boolean) {
   const wallG = extrude(wallS, 0.9, 0, 12);
   const rimG = extrude(band(archInto(new THREE.Shape(), nw + 0.34, 4.62, 7.2), archInto(new THREE.Path(), nw, 4.6, 7)), 0.14, 0.02);
   const backG = new THREE.PlaneGeometry(FW, WH);
-  const shelfG = new THREE.BoxGeometry(nw, 0.12, 0.85), nS = 8 * 3 * 5, shelves = new THREE.InstancedMesh(shelfG, new THREE.MeshStandardMaterial({ color: '#6b4426', roughness: 0.6 }), nS);
+  // Mişkat üçün açılışı olan arxa divar
+  const backN = new THREE.ShapeGeometry(band(rect(new THREE.Shape(), -FW / 2, -WH / 2, FW, WH), archInto(new THREE.Path(), nw + 0.1, 4.6, 7.05, 0, 0.6 - WH / 2)));
+  const shelfG = new THREE.BoxGeometry(nw, 0.12, 0.85), nS = 8 * 2 * 5, shelves = new THREE.InstancedMesh(shelfG, new THREE.MeshStandardMaterial({ color: '#6b4426', roughness: 0.6 }), nS);
   const rims = new THREE.InstancedMesh(rimG, mats.qizil, 24), backM = new THREE.MeshStandardMaterial({ color: '#3d2716', roughness: 1 });
   const bookG = new THREE.BoxGeometry(1, 1, 1); bookG.translate(0, 0.5, 0);
   const cs = ['#7c2230', '#123a6d', '#0f5a4a', '#8a5a22', '#4a2350', '#17646b', '#a8782f', '#5b2a18', '#23315f', '#d8c49a'].map(col);
@@ -30,10 +32,10 @@ export function makeHall(mats: Mats, vols: Volume[], mobile: boolean) {
     const a = (i * Math.PI) / 4; Q.setFromAxisAngle(UP, a);
     const f = new THREE.Group(); f.rotation.y = a;
     const w = new THREE.Mesh(wallG, mats.das); w.position.z = R - 0.9; w.rotation.y = 0; f.add(w);
-    const b = new THREE.Mesh(backG, backM); b.position.set(0, WH / 2, R + 0.02); b.rotation.y = Math.PI; f.add(b); root.add(f);
+    const b = new THREE.Mesh(i === 4 ? backN : backG, backM); b.position.set(0, WH / 2, R + 0.02); b.rotation.y = Math.PI; f.add(b); root.add(f);
     for (const k of [-1, 0, 1]) {
       const cx = k * 3.95;
-      V.set(cx, 0.6, R - 1.04).applyQuaternion(Q); rims.setMatrixAt(ri++, M4.compose(V, Q, S.set(1, 1, 1)));
+      V.set(cx, 0.6, R - 1.04).applyQuaternion(Q); rims.setMatrixAt(ri++, M4.compose(V, Q, S.set(1, 1, 1))); if (k === 0) continue; // orta tağ: şəbəkə pəncərəsi və ya mişkat
       for (let r = 0; r < 5; r++) {
         const y = 0.66 + r * 1.12;
         V.set(cx, y, R - 0.45).applyQuaternion(Q); shelves.setMatrixAt(si++, M4.compose(V, Q, S.set(1, 1, 1)));
@@ -45,6 +47,29 @@ export function makeHall(mats: Mats, vols: Volume[], mobile: boolean) {
   }
   const books = new THREE.InstancedMesh(bookG, new THREE.MeshStandardMaterial({ roughness: 0.7 }), mBooks.length); mBooks.forEach((m, i) => { books.setMatrixAt(i, m); books.setColorAt(i, cBooks[i]); });
   root.add(books, shelves, rims);
+  /* Şəbəkə pəncərələri: qoz ağacından tor, arxasında rəngli şüşə; işığı döşəməyə düşür. Kursor və ya toxunuş yaxın şüşələri işıqlandırır */
+  const wz = [0, 1, 2, 3, 5, 6, 7], ww = 3.5, wh = 7.05, ws = mobile ? 0.875 : 0.7, sT0 = new THREE.CanvasTexture(suse(ww, wh, ws, mobile ? 90 : 150)); sT0.colorSpace = THREE.SRGBColorSpace; sT0.anisotropy = 8;
+  const GU = { t: { value: sT0 }, day: { value: 1 }, p: { value: new THREE.Vector3(0, -99, 0) }, h: { value: 0 }, w: { value: 99 } };
+  const glassM = new THREE.ShaderMaterial({ uniforms: GU, vertexShader: 'varying vec2 u; varying vec3 q; void main(){ u=uv; vec4 m=instanceMatrix*vec4(position,1.); q=m.xyz; gl_Position=projectionMatrix*modelViewMatrix*m; }',
+    fragmentShader: `uniform sampler2D t; uniform float day,h,w; uniform vec3 p; varying vec2 u; varying vec3 q; void main(){ vec3 c=texture2D(t,u).rgb; float g=.55+.45*smoothstep(0.,1.,u.y);
+      vec3 o=c*mix(vec3(.10,.13,.24),vec3(1.5,1.32,1.05)*g,day); float d=length(q-p), k=h*exp(-d*d*.42), e=length(vec2((u.x-.5)*3.5,(u.y-1.)*7.))-w; k=max(k,exp(-e*e*1.6)*.9);
+      o+=c*k*vec3(2.1,1.8,1.3)+vec3(1.,.9,.7)*k*.07; gl_FragColor=vec4(o,1.);\n#include <colorspace_fragment>\n }` });
+  const gG = new THREE.PlaneGeometry(ww, wh); gG.translate(0, wh / 2, 0); gG.rotateY(Math.PI); const [torO, torU] = sebekeTor(ww, wh, ws);
+  const glass = new THREE.InstancedMesh(gG, glassM, 7), tor1 = new THREE.InstancedMesh(torO, new THREE.MeshStandardMaterial({ color: '#5a3418', roughness: 0.55 }), 7), tor2 = new THREE.InstancedMesh(torU, mats.qizil, 7);
+  // Şüşədən keçib döşəməyə düşən rəngli işıq
+  const lG = new THREE.PlaneGeometry(3.6, 7.2); lG.rotateX(-Math.PI / 2); lG.rotateY(Math.PI);
+  const lekeM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: GU, vertexShader: 'varying vec2 u; void main(){ u=uv; gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.); }', fragmentShader: 'uniform sampler2D t; uniform float day; varying vec2 u; void main(){ vec3 c=texture2D(t,vec2(u.x,u.y),2.6).rgb; float e=smoothstep(0.,.14,u.x)*smoothstep(1.,.86,u.x)*smoothstep(0.,.3,u.y)*smoothstep(1.,.8,u.y); gl_FragColor=vec4(c*c*2.7*e*day,1.);\n#include <colorspace_fragment>\n }' });
+  const leke = new THREE.InstancedMesh(lG, lekeM, 7); leke.renderOrder = 1;
+  wz.forEach((i, n) => { Q.setFromAxisAngle(UP, (i * Math.PI) / 4); const at = (m: THREE.InstancedMesh, y: number, z: number) => m.setMatrixAt(n, M4.compose(V.set(0, y, z).applyQuaternion(Q), Q, S.set(1, 1, 1))); at(glass, 0.6, R - 0.2); at(tor1, 0.6, R - 0.36); at(tor2, 0.6, R - 0.33); at(leke, 0.03, R - 4.7); });
+  root.add(glass, tor1, tor2, leke);
+  /* Mişkat (Nur 24:35): divardakı taxça, içində çıraq */
+  const nP: THREE.Vector2[] = [new THREE.Vector2(nw / 2, 0)], ap = archInto(new THREE.Path(), nw, 4.6, 7).getPoints(16).filter((q) => q.x >= 0 && q.y >= 4.6).sort((a, b) => a.y - b.y); ap.forEach((q) => nP.push(new THREE.Vector2(Math.max(0.001, q.x), q.y)));
+  const nG = new THREE.LatheGeometry(nP, 28, -Math.PI / 2, Math.PI); { const p = nG.attributes.position, u = nG.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * Math.PI * (nw / 2), p.getY(i)); }
+  const nM = mats.kasi.clone(); nM.onBeforeCompile = mats.kasi.onBeforeCompile; nM.customProgramCacheKey = mats.kasi.customProgramCacheKey; nM.side = THREE.DoubleSide; nM.emissive = col('#ffb35c'); nM.emissiveMap = nM.map; nM.emissiveIntensity = 0;
+  const nis = new THREE.Mesh(nG, nM); nis.position.set(0, 0.6, -R + 0.02); nis.rotation.y = Math.PI; root.add(nis);
+  const nf = new THREE.Mesh(new THREE.CircleGeometry(nw / 2, 28), mats.dasT); nf.rotation.x = -Math.PI / 2; nf.position.set(0, 0.61, -R); root.add(nf);
+  const MIS = new THREE.Vector3(0, 3.55, -R + 0.15), misL = new THREE.PointLight('#ffc46e', 0, 16, 1.6); misL.position.set(0, 3.5, -R + 1.5); root.add(misL);
+
   // Divarın üstündə kaşı kəmər və günbəzin içi
   const zone = new THREE.Mesh(octa(R - 0.3, R - 0.6, 1.7, true), belt(mats.kasiT, 58, 1, THREE.BackSide)); zone.position.y = WH + 0.85; root.add(zone);
   const dG = dome(R - 0.4, 13, 32, 5); { const q = dG.attributes.position, u = dG.attributes.uv; for (let i = 0; i < q.count; i++) { const d = Math.hypot(q.getX(i), q.getZ(i)), h = (q.getY(i) / 13) * 0.42, e = (d / R) * 0.72 + 0.28 * (d / R) * (1 - h); u.setXY(i, 0.5 + (q.getX(i) / (d || 1)) * e * 0.46, 0.5 + (q.getZ(i) / (d || 1)) * e * 0.46); } }
@@ -90,7 +115,7 @@ export function makeHall(mats: Mats, vols: Volume[], mobile: boolean) {
   const lampG = new THREE.LatheGeometry(new THREE.SplineCurve(prof).getPoints(26), 28); { const p = lampG.attributes.position, u = lampG.attributes.uv; for (let i = 0; i < p.count; i++) u.setY(i, (p.getY(i) + 0.6) / 1.48); }
   const rings = [[6.1, 14, 7.9], [8, 20, 8.9], [9.7, 24, 7.6], [11.4, 30, 9.2]] as const, spots: THREE.Vector3[] = [];
   rings.forEach(([r, n, y], q) => { for (let i = 0; i < n; i++) { const a = ((i + (q % 2) / 2) / n) * Math.PI * 2; spots.push(new THREE.Vector3(Math.sin(a) * r, y + (rnd() - 0.5) * 0.5, Math.cos(a) * r)); } });
-  const nL = spots.length, litA = new THREE.InstancedBufferAttribute(new Float32Array(nL), 1); lampG.setAttribute('lit', litA);
+  spots.push(MIS); const nL = spots.length, iM = nL - 1, litA = new THREE.InstancedBufferAttribute(new Float32Array(nL), 1); lampG.setAttribute('lit', litA);
   // Şüşə: ortası parlaq, kənarı kəhrəba; yanmayan qəndil tünd göy şüşə kimi qalır
   const mT = tex(mina());
   const lampM = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { tM: { value: mT } }, vertexShader: 'attribute float lit; varying float l; varying vec3 n,v; varying float y; varying vec2 vU; void main(){ l=lit; y=position.y; vU=uv; vec4 p=modelViewMatrix*instanceMatrix*vec4(position,1.); n=normalize(normalMatrix*mat3(instanceMatrix)*normal); v=normalize(-p.xyz); gl_Position=projectionMatrix*p; }',
@@ -105,7 +130,7 @@ export function makeHall(mats: Mats, vols: Volume[], mobile: boolean) {
   const asqi = new THREE.InstancedMesh(asq, mats.qizil, nL); root.add(asqi);
   const lamps = new THREE.InstancedMesh(lampG, lampM, nL), chG = new THREE.CylinderGeometry(0.014, 0.014, 1, 5); chG.translate(0, 0.5, 0);
   const chains = new THREE.InstancedMesh(chG, new THREE.MeshStandardMaterial({ color: '#8f6a2a', metalness: 0.6, roughness: 0.5 }), nL);
-  spots.forEach((p, i) => { Q.setFromAxisAngle(UP, i * 1.7); M4.compose(p, Q, S.set(1, 1, 1)); lamps.setMatrixAt(i, M4); asqi.setMatrixAt(i, M4); const top = WH + 1.6 + 13 * Math.sqrt(Math.max(0, 1 - (Math.hypot(p.x, p.z) / R) ** 2)) * 0.9; chains.setMatrixAt(i, M4.compose(V.set(p.x, p.y + 1.8, p.z), Q.identity(), S.set(1, Math.max(0.1, top - p.y - 1.4), 1))); });
+  spots.forEach((p, i) => { Q.setFromAxisAngle(UP, i * 1.7); { const k = i === iM ? 1.55 : 1; M4.compose(p, Q, S.set(k, k, k)); } lamps.setMatrixAt(i, M4); asqi.setMatrixAt(i, M4); const top = i === iM ? 7.35 : WH + 1.6 + 13 * Math.sqrt(Math.max(0, 1 - (Math.hypot(p.x, p.z) / R) ** 2)) * 0.9; chains.setMatrixAt(i, M4.compose(V.set(p.x, p.y + (i === iM ? 2.75 : 1.8), p.z), Q.identity(), S.set(1, Math.max(0.1, top - p.y - (i === iM ? 2.75 : 1.4)), 1))); });
   root.add(lamps, chains);
   const hg = new THREE.BufferGeometry().setFromPoints(spots), kAt = new THREE.BufferAttribute(new Float32Array(nL), 1); hg.setAttribute('k', kAt);
   const HU = { map: { value: new THREE.CanvasTexture(halo('rgba(255,205,120,1)')) }, px: { value: 900 }, t: { value: 0 } };
@@ -115,12 +140,12 @@ export function makeHall(mats: Mats, vols: Volume[], mobile: boolean) {
   const sunL = new THREE.DirectionalLight('#ffe3b0', 1.55); sunL.position.set(-6, 14, 6); const hem = new THREE.HemisphereLight('#fff0d6', '#8a6a48', 1.05), key = new THREE.PointLight('#ffd9a0', 0, 60, 1.3); key.position.set(0, 6.5, 0);
   const front = new THREE.PointLight('#ffe2b4', 11, 14, 1.5); root.add(sunL, sunL.target, hem, key, front);
   const tmp = new THREE.Color(), order = spots.map((p, i) => [(Math.hypot(p.x, p.z) - 6) / 6 + ((i * 7) % 11) * 0.03, i] as const);
-  let lastLit = -1;
+  let lastLit = -1, lastMis = -1, wave = 99, heat = 0, heatT = 0;
   return {
     root, count: vols.length,
     pick(ray: THREE.Raycaster) { const h = ray.intersectObjects(group.map((x) => x.g), true)[0]; let o: THREE.Object3D | null = h?.object ?? null; while (o && o.userData.i === undefined) o = o.parent; return o ? (o.userData.i as number) : -1; },
     /** cur: kəsr nömrə (hansı cild qarşıdadır), lit: 0…1 qəndillər, day: gündüz işığı */
-    update(dt: number, time: number, cur: number, lit: number, day: number, px: number, calm: boolean) {
+    update(dt: number, time: number, cur: number, lit: number, day: number, px: number, calm: boolean, mis = 0) {
       const act = Math.round(cur);
       group.forEach((b, i) => {
         b.k = damp(b.k, i === act && lit < 0.02 ? 1 : 0, 3.2, dt);
@@ -129,15 +154,21 @@ export function makeHall(mats: Mats, vols: Volume[], mobile: boolean) {
         b.g.rotation.set(0, -a + (1 - b.k) * 0.24 + b.k * 0.2, 0);
         b.cover.rotation.y = -b.k * 0.62;
       });
-      if (Math.abs(lit - lastLit) > 0.002) {
-        lastLit = lit;
-        order.forEach(([d, i]) => { const k = Math.min(1, Math.max(0, (lit * 1.5 - d) / 0.32)); litA.setX(i, k); kAt.setX(i, k); });
+      if (Math.abs(lit - lastLit) > 0.002 || Math.abs(mis - lastMis) > 0.002) {
+        lastLit = lit; lastMis = mis;
+        order.forEach(([d, i]) => { const k = i === iM ? mis : Math.min(1, Math.max(0, (lit * 1.5 - d) / 0.32)); litA.setX(i, k); kAt.setX(i, k); });
         litA.needsUpdate = true; kAt.needsUpdate = true;
       }
       HU.t.value = calm ? 0 : time; HU.px.value = px;
       hem.intensity = 0.22 + day * 1.2; hem.color.set(day > 0.5 ? '#fff0d6' : '#7d95d6'); sunL.intensity = day * 2.2; key.intensity = lit * 62; front.intensity = 4 + day * 5;
+      const fl = calm ? 1 : 0.95 + 0.05 * Math.sin(time * 5.3) * Math.sin(time * 3.1); misL.intensity = mis * 26 * fl; nM.emissiveIntensity = mis * 0.34 * fl;
+      GU.day.value = day; wave = calm ? 99 : Math.min(99, wave + dt * 5.2); GU.w.value = wave; heat = damp(heat, heatT, 4, dt); GU.h.value = heat;
       beamM.uniforms.k.value = day; beams.visible = day > 0.02; wM.color.set('#13244f').lerp(tmp.set('#fff2d0'), day);
     },
+    /** İşıq dalğası tağın təpəsindən şüşələrə yayılır (salona girəndə bir dəfə) */
+    wave() { wave = -0.5; },
+    /** Kursorun baxdığı divar nöqtəsi: yaxın şüşələr qızışır, uzaqlaşanda yavaş sönür */
+    glow(ray: THREE.Ray | null) { heatT = 0; if (!ray) return; const o = ray.origin, d = ray.direction, a = d.x * d.x + d.z * d.z, b = o.x * d.x + o.z * d.z, c = o.x * o.x + o.z * o.z - (R - 0.3) ** 2, t = (-b + Math.sqrt(Math.max(0, b * b - a * c))) / (a || 1); GU.p.value.copy(o).addScaledVector(d, t); heatT = 1; },
     /** Cildin qarşısında dayanan ön işıq */
     aim(a: number) { front.position.set(Math.sin(a - 0.5) * 1.6, 5.2, -Math.cos(a - 0.5) * 1.6); },
     angle: (cur: number) => (cur - (vols.length - 1) / 2) * STEP,

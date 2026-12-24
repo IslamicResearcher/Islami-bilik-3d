@@ -142,3 +142,16 @@ Sayt GitHub Pages-də statik işləyir, ayrıca server yoxdur:
 - Qəndilin formasında muzeylərdəki məscid çıraqları əsas götürülüb. Üzərində yalnız naxış var, yazı yoxdur.
 - Telefonda ağaclar 48 radiusdan kənarda əkilir, çünki kamera 42 radiusda dolanır.
 - Parıltı (bloom) yalnız kompüterdə qoşulur və kadr yavaşlasa, özü sönür. İşığın gücü elə seçilməlidir ki, seçilmiş kitabın üzü ağarmasın.
+
+## Köhnə saytın elementləri 3D-də
+
+| Köhnə saytda | Burada | Kod |
+|---|---|---|
+| Girişdəki şəbəkə pəncərəsi | salonun yeddi üzündə əsl tor: qoz ağacı çubuqlar, zərli ulduzlar, arxasında rəngli şüşə. İşığı döşəməyə düşür, kursor yaxın şüşələri işıqlandırır, salona girəndə tağın təpəsindən dalğa keçir. Günbəz boyunluğunun pəncərələri də eyni şüşədəndir | `suse`, `sebekeTor` (`kit.ts`), `hall.ts` |
+| Qapıların aləmi və lövhəsi | hər qapının üstündə yana açılan aypara və səkkizguşəli ulduz; alnında mövzunun adı (HTML siyahısından oxunur) | `pavilion.ts` |
+| Mişkat çırağı | salonun divarında taxça və çıraq. Rəfdən ayəyə keçəndə kamera onun qarşısında dayanır: əvvəl bu çıraq, sonra günbəzin qəndilləri yanır | `miskat()` (`home.ts`), `hall.ts` |
+| İşığın ayənin üstündən keçməsi | `--q` dəyişəni; oxunmamış hissə də aydın rəngdədir | `index.astro`, `home.ts` |
+| İsnad zənciri | tağdan tağa asılan qızılı halqalar, hazırkı hadisəyə qədər işıqlanır | `colonnade.ts` |
+| Nömrəli ulduzlar, artan rəqəmlər, başlığın ulduzlu nöqtəsi, ilk ayənin açılışı | eyni | `index.astro` |
+
+**Əl ilə çevirmə:** boş yerdən tutub yana sürüşdürəndə bina və ağac dönür, içəridə baxış istiqaməti dəyişir; buraxanda kamera yerinə qayıdır. Hədlər `HEDD`-dədir. Mətnin və düymələrin üstündə işləmir; telefonda şaquli sürüşmə səhifəyə qalır (`touch-action: pan-y`).

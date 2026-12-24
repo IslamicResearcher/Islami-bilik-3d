@@ -39,7 +39,7 @@ export async function mountHome(canvas: HTMLCanvasElement, still: boolean) {
   const v3 = (n: string) => { let x = css.getPropertyValue(n).trim(); const m = x.match(/^var\((--[\w-]+)\)$/); if (m) x = css.getPropertyValue(m[1]).trim(); return x || '#1b3f8f'; };
   const vols: Volume[] = volEls.map((e) => ({ seed: e.dataset.seed!, basliq: e.dataset.basliq!, bg: v3(`--cild-${e.dataset.tema}-bg`), ink: v3(`--cild-${e.dataset.tema}-ink`), acc: v3(`--cild-${e.dataset.tema}-acc`) }));
 
-  const cole = new THREE.Group(), pav = makePavilion(mats, gateEls.map((e) => ({ colour: v3(`--k-${e.dataset.gate}`) })), mobile);
+  const cole = new THREE.Group(), pav = makePavilion(mats, gateEls.map((e) => ({ colour: v3(`--k-${e.dataset.gate}`), ad: e.querySelector('.g-ad')!.textContent! })), mobile);
   const hl = hills(), water = makeWater(sky, new THREE.RingGeometry(11, 38.6, 96, 1)); water.mesh.position.y = 0.02; cole.add(pav.root, water.mesh);
   scene.add(cole, hl);
   // Qalan aləmlər ilk kadrdan sonra qurulur ki, səhifə tez açılsın
@@ -48,7 +48,7 @@ export async function mountHome(canvas: HTMLCanvasElement, still: boolean) {
   const wide = makeWater(sky, new THREE.CircleGeometry(215, 64)); wide.mesh.position.y = 0.02;
   const steps = [
     () => { hall = makeHall(mats, vols, mobile); salon.add(hall.root); },
-    () => { way = makeColonnade(mats, yearEls.map((e) => e.dataset.ev!)); yol.add(way.root); },
+    () => { way = makeColonnade(mats, yearEls.map((e) => e.dataset.ev!), mobile); yol.add(way.root); },
     () => {
       tree = makeTree(4, mobile ? 0.8 : 1.25); const isle = new THREE.Group(), md = makeMound(mats.das, 2.6); md.position.y = 0.42; tree.root.position.y = 0.88; tree.root.scale.setScalar(1.35);
       const base = new THREE.Mesh(new THREE.CylinderGeometry(3, 3.2, 0.7, 64), mats.das); base.position.y = 0.02; base.receiveShadow = true; isle.add(base, md, tree.root); bag.add(isle);
@@ -87,18 +87,29 @@ export async function mountHome(canvas: HTMLCanvasElement, still: boolean) {
       default: { const a = 0.35 + p * 0.7; return { p: new THREE.Vector3(Math.sin(a) * (w ? 15 : 25), 4.2, Math.cos(a) * (w ? 15 : 25)), t: new THREE.Vector3(0, 4, 0), fx: w ? 0.24 : 0, fy: w ? 0 : 0.27, fov: 40, tod: n ? 4 : 5 }; }
     }
   };
+  /** Mişkat: salonun divarındakı taxça və içindəki çıraq. Rəfdən ayəyə keçəndə kamera bir an onun qarşısında dayanır */
+  const miskat = (): Pose => ({ p: new THREE.Vector3(0, 3.7, P() ? -6.4 : -5.2), t: new THREE.Vector3(0, P() ? 3.95 : 3.6, -15), fx: 0, fy: 0, fov: P() ? 46 : 62, tod: 4 });
+  /** İstifadəçi səhnəni əli ilə çevirir (sürüşdürmə); buraxanda kamera öz yerinə qayıdır */
+  const HEDD: Record<Stage, [number, number]> = { giris: [-0.55, 0.45], bugun: [-0.3, 0.6], qapilar: [-1.1, 1.1], ref: [-0.6, 0.6], nur: [-0.5, 0.5], zaman: [-0.3, 0.3], bag: [-1.4, 1.4] };
+  const cevir = (v: THREE.Vector3, c: THREE.Vector3, a: number) => { const x = v.x - c.x, z = v.z - c.z, s = Math.sin(a), k = Math.cos(a); v.x = c.x + x * k + z * s; v.z = c.z - x * s + z * k; };
   const mix = (a: Pose, b: Pose, t: number): Pose => ({ p: a.p.clone().lerp(b.p, t), t: a.t.clone().lerp(b.t, t), fx: lerp(a.fx, b.fx, t), fy: lerp(a.fy, b.fy, t), fov: lerp(a.fov, b.fov, t), tod: lerp(a.tod, b.tod, t) });
 
   const veil = document.querySelector<HTMLElement>('[data-veil]')!;
   let j = 0, dirty = true, shadow = true, world: World | '' = '', px = 0, py = 0, tx = 0, ty = 0, treeG = 0, hoverGate = -1, tShadow = -1;
   const dots = [...document.querySelectorAll<HTMLElement>('[data-dots] button')];
   const setOn = (els: HTMLElement[], k: number) => els.forEach((e, i) => e.classList.toggle('is-on', i === k));
-  let onG = -2, onV = -2, onE = -2;
+  let drag = 0, dragT = 0, held = false, dragAt = 0, intro = still || scrollY > 40 ? 0 : 1, introT = 0;
+  const refEl = document.querySelector<HTMLElement>('[data-stage=ref]'), nurEl = document.querySelector<HTMLElement>('[data-nur-text]'), O = new THREE.Vector3(), mRay = new THREE.Raycaster(), mV = new THREE.Vector2();
+  let zk = 0, onG = -2, onV = -2, onE = -2;
 
   function frame(dt: number, time: number) {
     const i = Math.min(names.length - 1, Math.floor(j / 2)), odd = Math.floor(j) % 2 === 1, f = j - Math.floor(j), cur = names[i], next = names[i + 1];
     let ps: Pose, st: Stage = cur, sp = odd ? 1 : f, veilK = 0;
     if (!odd || !next) ps = pose(cur, odd ? 1 : f);
+    else if (cur === 'ref' && next === 'nur') {
+      // Rəf → mişkat → günbəz
+      const m = miskat(); ps = f < 0.56 ? mix(pose('ref', 1), m, smooth(f / 0.4)) : mix(m, pose('nur', 0), smooth((f - 0.56) / 0.44)); ps.p.y += 1.5 * Math.sin(Math.PI * clamp(f / 0.4)); /* cildlərin üstündən keçir */ if (f > 0.8) { st = next; sp = 0; }
+    }
     else if (WORLD[cur] === WORLD[next]) { ps = mix(pose(cur, 1), pose(next, 0), smooth(f)); if (f > 0.5) { st = next; sp = 0; } }
     else {
       // Aləm dəyişir: kamera irəli gedir, işıq pərdəsi keçidi örtür
@@ -113,12 +124,18 @@ export async function mountHome(canvas: HTMLCanvasElement, still: boolean) {
     if (!ready() && WORLD[st] !== 'cole') { while (steps.length) steps.shift()!(); }
     const w = WORLD[st];
     if (w !== world) {
-      world = w; SETH.uAO.value = w === 'cole' ? 1 : 0; cole.visible = w === 'cole'; salon.visible = w === 'salon'; yol.visible = w === 'yol'; bag.visible = w === 'bag'; hl.visible = w !== 'salon';
+      world = w; if (w === 'salon') hall.wave(); SETH.uAO.value = w === 'cole' ? 1 : 0; cole.visible = w === 'cole'; salon.visible = w === 'salon'; yol.visible = w === 'yol'; bag.visible = w === 'bag'; hl.visible = w !== 'salon';
       sky.visible(w !== 'salon'); sky.hemi.visible = w !== 'salon'; scene.fog!.name = ''; (yol.visible ? yol : bag).add(wide.mesh); shadow = true;
       const b = w === 'bag'; Object.assign(sky.sun.shadow.camera, b ? { left: -9, right: 9, top: 10, bottom: -6 } : { left: -26, right: 26, top: 30, bottom: -20 }); sky.sun.shadow.camera.updateProjectionMatrix(); sky.sun.castShadow = w !== 'yol';
     }
-    veil.style.opacity = veilK.toFixed(3);
+    veil.style.opacity = veilK.toFixed(3); refEl?.style.setProperty('--cix', (cur === 'ref' && odd ? 1 - smooth((f - 0.08) / 0.26) : 1).toFixed(3));
 
+    // Açılış: kamera uzaqdan yaxınlaşır, günbəzin pəncərələri yanır
+    if (intro > 0) { introT ||= performance.now(); intro = Math.max(0, 1 - (performance.now() - introT) / 2800); if (cur !== 'giris') intro = 0; const k = 1 - Math.pow(1 - intro, 3); ps.p.multiplyScalar(1 + 0.3 * k); ps.p.y += 7 * k; dirty = true; }
+    // Əl ilə çevirmə: çöldə və bağda mərkəz ətrafında, içəridə baxış istiqaməti
+    if (!held && performance.now() - dragAt > 900) dragT = damp(dragT, 0, 1.5, dt);
+    const [d0, d1] = HEDD[st]; dragT = clamp(dragT, d0, d1); drag = damp(drag, dragT, 9, dt);
+    if (Math.abs(drag) > 1e-4) { if (world === 'cole' || world === 'bag') { cevir(ps.p, O, -drag); cevir(ps.t, O, -drag); } else cevir(ps.t, ps.p, drag); }
     // Kamera, göstəricinin yüngül təsiri ilə
     px = damp(px, tx, 3, dt); py = damp(py, ty, 3, dt);
     const dist = ps.p.distanceTo(ps.t), rt = new THREE.Vector3().subVectors(ps.t, ps.p).cross(cam.up).normalize();
@@ -129,8 +146,8 @@ export async function mountHome(canvas: HTMLCanvasElement, still: boolean) {
       md.addScaledVector(sd, world === 'cole' ? (P() ? -0.17 : 0.13) : world === 'yol' ? 0.3 : -0.12); md.y = P() ? 0.36 : world === 'cole' ? 0.4 : 0.5; sky.moon.scale.setScalar(P() ? 1 : 0.62);
       sky.set(ps.tod, md, cam);
       if (Math.abs(ps.tod - tShadow) > 0.03) { tShadow = ps.tod; shadow = true; }
-      mats.isiq.emissiveIntensity = lerp(0.35, 1.5, sky.state.night);
-    } else scene.environmentIntensity = st === 'nur' ? 0.22 : 0.62;
+      mats.isiq.emissiveIntensity = lerp(0.35, 1.5, sky.state.night); mats.vitraj.emissiveIntensity = lerp(0.55, 2.1, sky.state.night) * (1 - 0.75 * smooth(intro * 1.4));
+    } else scene.environmentIntensity = lerp(0.62, 0.22, st === 'nur' ? 1 : cur === 'ref' && odd ? smooth(f * 1.7) : 0);
 
     // Qapılar
     const gi = cur === 'qapilar' || (st === 'qapilar') ? (odd ? (cur === 'qapilar' ? (f > 0.1 ? -1 : N - 1) : 0) : Math.round(gateAt(f))) : -1;
@@ -144,9 +161,12 @@ export async function mountHome(canvas: HTMLCanvasElement, still: boolean) {
     const ex = names.indexOf('zaman'), eOn = cur === 'zaman' ? Math.round(hold(odd ? 1 : f, yearEls.length)) : i < ex ? 0 : yearEls.length - 1; if (eOn !== onE) { onE = eOn; setOn(yearEls, eOn); document.querySelector<HTMLElement>('[data-chain-fill]')?.style.setProperty('--chain', String((eOn + 1) / yearEls.length)); }
     if (world === 'salon') {
       const nur = st === 'nur' ? (cur === 'nur' ? sp : 0) : 0, into = cur === 'ref' && odd ? f : cur === 'nur' ? 1 : 0;
-      hall.update(dt, time, vc, st === 'nur' || into > 0.4 ? clamp(0.08 + nur * 1.35) * smooth((into - 0.35) / 0.5) : 0, 1 - smooth(into * 1.6), (vh * dpr) / (2 * Math.tan((ps.fov * Math.PI) / 360)), still);
+      hall.update(dt, time, vc, into > 0.6 ? clamp(0.08 + nur * 1.35) * smooth((into - 0.62) / 0.3) : 0, 1 - smooth(into * 2.3), (vh * dpr) / (2 * Math.tan((ps.fov * Math.PI) / 360)), still, smooth((into - 0.26) / 0.2));
+      if (coarse && !held) hall.glow(null); else { cam.updateMatrixWorld(); mRay.setFromCamera(mV.set(tx, -ty), cam); hall.glow(tx || ty ? mRay.ray : null); }
+      nurEl?.style.setProperty('--q', (0.02 + clamp(nur * 1.5) * 1.2 + smooth((into - 0.75) / 0.25) * 0.12).toFixed(3));
       hall.aim(hall.angle(vc));
     }
+    if (world === 'yol') { zk = damp(zk, eOn, 2.6, dt); way.zencir(zk); if (Math.abs(zk - eOn) > 0.004) dirty = true; }
     if (world === 'bag') { const g = cur === 'bag' ? clamp(0.12 + (Math.max(0, scrollY - marks[i].s) / Math.max(1, marks[i].e - marks[i].s)) * 1.02) : 0.02 + smooth((f - 0.5) / 0.5) * 0.1; treeG = still ? 1 : damp(treeG, g, 2.2, dt); if (Math.abs(treeG - g) > 0.002) shadow = true; tree.grow(treeG, still ? 0 : 0.07, time); }
 
     water.tick(time); wide.tick(time); sky.tick(time, dpr); if (world === 'cole') pav.tick(time, (vh * dpr) / (2 * Math.tan((ps.fov * Math.PI) / 360)), sky.state.night);
@@ -165,7 +185,7 @@ export async function mountHome(canvas: HTMLCanvasElement, still: boolean) {
   let prev = performance.now(), slow = 0, fast = 0, odd2 = false, run = true, raf = 0;
   const loop = (now: number) => {
     raf = requestAnimationFrame(loop);
-    const jt = journey(), rest = Math.abs(jt - j) < 0.0006 && Math.abs(tx - px) + Math.abs(ty - py) < 0.01;
+    const jt = journey(), rest = Math.abs(jt - j) < 0.0006 && Math.abs(tx - px) + Math.abs(ty - py) < 0.01 && Math.abs(drag) + Math.abs(dragT) < 0.002;
     odd2 = !odd2; if (rest && odd2 && !dirty) return; dirty = false; // sakit halda yarı tezlik: batareyaya qənaət
     const raw = (now - prev) / 1000, dt = Math.min(0.05, raw); prev = now;
     // Uzaq sıçrayış (bölmə keçidi, geri düyməsi): bütün yolu uçmaq əvəzinə yaxına keç
@@ -191,8 +211,14 @@ export async function mountHome(canvas: HTMLCanvasElement, still: boolean) {
   };
   const free = (t: EventTarget | null) => !(t as HTMLElement)?.closest?.('a,button,input,dialog,.panel,header,footer,nav');
   let lastHit = 0;
-  addEventListener('pointermove', (e) => { if (coarse) return; tx = (e.clientX / innerWidth) * 2 - 1; ty = (e.clientY / innerHeight) * 2 - 1; if (performance.now() - lastHit < 70) return; lastHit = performance.now(); const h = free(e.target) ? hitAt(e.clientX, e.clientY) : null; hoverGate = h?.g ?? -1; document.body.style.cursor = h ? 'pointer' : ''; }, { passive: true });
-  addEventListener('click', (e) => { if (!free(e.target) || getSelection()?.toString()) return; const h = hitAt(e.clientX, e.clientY); if (!h) return; const k = 'v' in h ? h.v! : h.g, act = 'v' in h ? onV : names[Math.floor(j / 2)] === 'qapilar' ? onG : k; if (k === act) location.href = h.href; else go('v' in h ? 'ref' : 'qapilar', k); });
+  // Sürüşdürüb çevirmək: mətnin və düymələrin üstündə işləmir, telefonda şaquli sürüşmə səhifənindir (touch-action: pan-y)
+  let sx = 0, d0x = 0, moved = false, pid = -1; const bos = (t: EventTarget | null) => free(t) && !(t as HTMLElement).closest?.('p,h1,h2,ol,ul,blockquote,figure,article');
+  addEventListener('pointerdown', (e) => { moved = false; if (!e.isPrimary || e.button || !bos(e.target)) return; pid = e.pointerId; held = true; sx = e.clientX; d0x = dragT; if (coarse) { tx = (e.clientX / innerWidth) * 2 - 1; ty = (e.clientY / innerHeight) * 2 - 1; } });
+  addEventListener('pointermove', (e) => { if (!held || e.pointerId !== pid) return; const d = (e.clientX - sx) / vw; if (Math.abs(e.clientX - sx) > 6) { moved = true; document.body.style.cursor = 'grabbing'; } dragT = d0x + d * (coarse ? 1.5 : 2.2); dragAt = performance.now(); }, { passive: true });
+  const burax = () => { if (!held) return; held = false; dragAt = performance.now(); document.body.style.cursor = ''; if (coarse) tx = ty = 0; }; addEventListener('pointerup', burax); addEventListener('pointercancel', burax);
+  document.addEventListener('selectstart', (e) => { if (held) e.preventDefault(); });
+  addEventListener('pointermove', (e) => { if (coarse || held) return; tx = (e.clientX / innerWidth) * 2 - 1; ty = (e.clientY / innerHeight) * 2 - 1; if (performance.now() - lastHit < 70) return; lastHit = performance.now(); const h = free(e.target) ? hitAt(e.clientX, e.clientY) : null; hoverGate = h?.g ?? -1; document.body.style.cursor = h ? 'pointer' : ''; }, { passive: true });
+  addEventListener('click', (e) => { if (moved || !free(e.target) || getSelection()?.toString()) return; const h = hitAt(e.clientX, e.clientY); if (!h) return; const k = 'v' in h ? h.v! : h.g, act = 'v' in h ? onV : names[Math.floor(j / 2)] === 'qapilar' ? onG : k; if (k === act) location.href = h.href; else go('v' in h ? 'ref' : 'qapilar', k); });
   /** Siyahıdakı elementə uyğun sürüşmə yeri */
   function go(st: Stage, k: number) { const q = names.indexOf(st), m = marks[q], n = st === 'ref' ? vols.length : st === 'qapilar' ? N : yearEls.length; scrollTo({ top: m.s + ((k + 0.3) / n) * (m.e - m.s), behavior: 'smooth' }); }
   gateEls.forEach((e, k) => { e.addEventListener('pointerenter', () => { if (!coarse) hoverGate = k; }); e.addEventListener('pointerleave', () => (hoverGate = -1)); e.querySelector('a')!.addEventListener('focus', (ev) => { if ((ev.target as HTMLElement).matches(':focus-visible') && onG !== k) go('qapilar', k); }); });

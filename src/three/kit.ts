@@ -2,7 +2,8 @@
 // Qaydalar: canlı fiqur yoxdur; xaç və altıguşəli ulduz əmələ gətirən düzülüş yoxdur (qapı, pəncərə və
 // döşəmədə çarpaz xətt işlədilmir); aypara həmişə yana, bayraqdakı kimi açılır; ayə mətni həndəsəyə çevrilmir.
 import * as THREE from 'three';
-import { octCells, seal, starPts, toPath, KHATAM } from '../lib/girih';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { octCells, seal, starPts, toPath, KHATAM, tiling, type Piece } from '../lib/girih';
 
 export const PAL = {
   das: '#e8dcc4', dasTund: '#cdbb99', firuze: '#17a6a0', firuzeTund: '#0b6d74', lajevard: '#1b3f8f', lajevardTund: '#0d2154',
@@ -354,6 +355,29 @@ export function lovhe(text: string) {
   return c;
 }
 
+/* ---------- Şəbəkə: köhnə saytın giriş pəncərəsi, burada əsl taxta tor və şüşə kimi ---------- */
+const SUSE = ['#f0a21c', '#c2243f', '#0f9168', '#2450c8', '#1fa9a2', '#f3e6c4'];
+const suseReng = ({ kind, i, j, k }: Piece) => kind === 'ulduz' ? ((i * 3 + j * 5) % 7 === 0 ? 5 : [0, 1, 3, 0, 1, 2][(((i + 2 * j) % 6) + 6) % 6]) : kind === 'romb' ? ((i + 2 * j) % 3 === 0 ? 4 : 5) : (i * 2 + j * 3) % 5 === 0 ? 4 : (k + i + j) % 2 === 0 ? 2 : 3;
+/** Rəngli şüşələr; hər parça bir az fərqli tondadır, kənarı taxtanın kölgəsindədir */
+export function suse(w: number, h: number, s: number, px = 96) {
+  const [c, x] = canvas(Math.round(w * px), Math.round(h * px)), r = mulberry(9), t = new THREE.Color(), W1 = new THREE.Color('#fff3d6'); x.scale(px, px); x.lineJoin = 'round';
+  x.fillStyle = '#1a0f08'; x.fillRect(0, 0, w, h);
+  for (const p of tiling(w, h, s)) { t.set(SUSE[suseReng(p)]).multiplyScalar(0.78 + r() * 0.34); poly(x, p.pts); const q = p.kind === 'ulduz' ? 0.42 : p.kind === 'romb' ? 0.28 : 0.2, g = x.createRadialGradient(p.cx - s * q * 0.25, p.cy - s * q * 0.3, 0, p.cx, p.cy, s * q);
+    g.addColorStop(0, `#${t.clone().lerp(W1, 0.34).getHexString()}`); g.addColorStop(0.55, `#${t.getHexString()}`); g.addColorStop(1, `#${t.clone().multiplyScalar(0.62).getHexString()}`); x.fillStyle = g; x.fill(); }
+  return c;
+}
+/** Torun çubuqları: qoz ağacından səkkizbucaqlılar və zərli ulduzlar. Mismar və yapışqan yoxdur, hissələr bir-birinə keçir */
+export function sebekeTor(w: number, h: number, s: number) {
+  const oc: THREE.BufferGeometry[] = [], ul: THREE.BufferGeometry[] = [], seen = new Set<string>();
+  const bar = (to: THREE.BufferGeometry[], [x1, y1]: [number, number], [x2, y2]: [number, number], b: number, d: number) => {
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2; if (mx < -0.05 || mx > w + 0.05 || my < -0.05 || my > h + 0.05) return;
+    const key = `${b}:${mx.toFixed(3)}:${my.toFixed(3)}`; if (seen.has(key)) return; seen.add(key);
+    const g = new THREE.BoxGeometry(Math.hypot(x2 - x1, y2 - y1) + b * 0.5, b, d); g.rotateZ(Math.atan2(y2 - y1, x2 - x1)); g.translate(mx - w / 2, my, 0); to.push(g);
+  };
+  for (const c of octCells(w, h, s)) { c.oct.forEach((p, i) => bar(oc, p, c.oct[(i + 1) % 8], s * 0.07, 0.15)); c.star.forEach((p, i) => bar(ul, p, c.star[(i + 1) % 16], s * 0.035, 0.1)); }
+  return [mergeGeometries(oc)!, mergeGeometries(ul)!] as const;
+}
+
 export function mulberry(a: number) { return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 export { seal, toPath };
 
@@ -406,6 +430,8 @@ export function materials() {
     gunbez: seth(new M({ map: gb(gc, true), normalMap: gb(normalFrom(gh, 1.6), false), normalScale: new THREE.Vector2(0.6, 0.6), roughness: 0.24, metalness: 0.05, envMapIntensity: 1.35 })),
     firuze: new M({ color: PAL.firuze, roughness: 0.24, metalness: 0.08, envMapIntensity: 1.35 }),
     qizil: new M({ color: '#e0a93f', roughness: 0.28, metalness: 0.92, envMapIntensity: 1.7 }),
+    /** Günbəz boyunluğunun pəncərələri: içəridən işıqlanan rəngli şüşə */
+    vitraj: (() => { const t = tex(suse(2, 2, 0.4, 128), true, 0.5); return new M({ color: '#20140c', emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 1, roughness: 0.4 }); })(),
     isiq: new M({ color: '#3a2a14', emissive: '#ffb95a', emissiveIntensity: 1, roughness: 1 }),
   };
 }
