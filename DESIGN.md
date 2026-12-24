@@ -155,3 +155,5 @@ Sayt GitHub Pages-də statik işləyir, ayrıca server yoxdur:
 | Nömrəli ulduzlar, artan rəqəmlər, başlığın ulduzlu nöqtəsi, ilk ayənin açılışı | eyni | `index.astro` |
 
 **Əl ilə çevirmə:** boş yerdən tutub yana sürüşdürəndə bina və ağac dönür, içəridə baxış istiqaməti dəyişir; buraxanda kamera yerinə qayıdır. Hədlər `HEDD`-dədir. Mətnin və düymələrin üstündə işləmir; telefonda şaquli sürüşmə səhifəyə qalır (`touch-action: pan-y`).
+
+**Binaya giriş:** "İçəri keç" düyməsi və ya binanın gövdəsi salona, qapı isə öz mövzusunun səhifəsinə aparır. Hər ikisində kamera əvvəlcə qapıdan içəri uçur (`uc`, `iceri`); binanı yerində fırlatmaq toxunuşa cavab deyil. Uçuş vaxtı yazılar çəkilir (`html.ucur`), sürüşdürmə uçuşu dayandırır. Səkkiz qapı bölməsində əl ilə çevirmə söndürülüb, sürüşdürmə yolu qısadır və axırıncı qapıdan düz içəri keçir.

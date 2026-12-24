@@ -98,6 +98,20 @@ export async function mountHome(canvas: HTMLCanvasElement, still: boolean) {
   let j = 0, dirty = true, shadow = true, world: World | '' = '', px = 0, py = 0, tx = 0, ty = 0, treeG = 0, hoverGate = -1, tShadow = -1;
   const dots = [...document.querySelectorAll<HTMLElement>('[data-dots] button')];
   const setOn = (els: HTMLElement[], k: number) => els.forEach((e, i) => e.classList.toggle('is-on', i === k));
+  /* Uçuş: qapıya və ya "İçəri keç"ə basanda kamera binanı qısa yolla dolanıb həmin qapıdan içəri girir */
+  interface Ucus { g: number; t0: number; ms: number; a: number; r: number; y: number; ty: number; fx: number; fy: number; fov: number; son: () => void }
+  let ucus: Ucus | null = null, perde = 0;
+  const ucusPoz = (u: Ucus, tod: number): Pose => {
+    const t = clamp((performance.now() - u.t0) / u.ms), k1 = smooth(t / 0.58), k2 = Math.pow(clamp((t - 0.3) / 0.7), 1.7), a = lerp(u.a, (u.g * Math.PI) / 4, k1), r = lerp(lerp(u.r, AP + 11, k1), AP - 3.6, k2), y = lerp(u.y, 2.9, k1);
+    const tr = lerp(3, -4, k2), s = 1 - k1; perde = smooth((t - 0.74) / 0.24);
+    return { p: new THREE.Vector3(Math.sin(a) * r, y, Math.cos(a) * r), t: new THREE.Vector3(Math.sin(a) * tr, lerp(u.ty, 3.1, k1), Math.cos(a) * tr), fx: u.fx * s, fy: u.fy * s, fov: lerp(u.fov, 50, k1), tod };
+  };
+  const uc = (g: number, son: () => void) => {
+    if (ucus) return; const st = names[Math.floor(j / 2)], ps = pose(st, Math.floor(j) % 2 ? 1 : j - Math.floor(j)); let a = Math.atan2(cam.position.x, cam.position.z); const h = (g * Math.PI) / 4; a = h + Math.atan2(Math.sin(a - h), Math.cos(a - h));
+    ucus = { g, t0: performance.now(), ms: 1700 + Math.abs(a - h) * 420, a, r: Math.hypot(cam.position.x, cam.position.z), y: cam.position.y, ty: ps.t.y, fx: ps.fx, fy: ps.fy, fov: ps.fov, son }; document.documentElement.classList.add('ucur'); intro = 0; drag = dragT = 0;
+  };
+  /** Ən yaxın qapıdan salona */
+  const iceri = () => { const st = names[Math.floor(j / 2)], a = Math.atan2(cam.position.x, cam.position.z); uc(st === 'qapilar' ? Math.max(0, onG) : (Math.round(a / (Math.PI / 4)) + N) % N, () => { scrollTo({ top: marks[names.indexOf('ref')].s + 2, behavior: 'instant' }); j = journey(); const h = document.getElementById('hs-h'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }); };
   let drag = 0, dragT = 0, held = false, dragAt = 0, intro = still || scrollY > 40 ? 0 : 1, introT = 0;
   const refEl = document.querySelector<HTMLElement>('[data-stage=ref]'), nurEl = document.querySelector<HTMLElement>('[data-nur-text]'), O = new THREE.Vector3(), mRay = new THREE.Raycaster(), mV = new THREE.Vector2();
   let zk = 0, onG = -2, onV = -2, onE = -2;
@@ -116,7 +130,7 @@ export async function mountHome(canvas: HTMLCanvasElement, still: boolean) {
       veilK = smooth(1 - Math.abs(f - 0.5) / 0.32); veil.style.background = VEIL[WORLD[next]];
       if (f < 0.5) {
         ps = pose(cur, 1); const k = smooth(f / 0.5);
-        if (cur === 'qapilar') { const a = lerp((N - 1) * (Math.PI / 4), Math.PI * 2, smooth(f / 0.26)), r = lerp(P() ? 27 : 42, AP + 0.6, smooth((f - 0.12) / 0.38)), [q, t] = orbit(a, r, lerp(4.8, 3.6, k), lerp(P() ? 6.4 : 7.4, 3.6, k), 3); ps = { ...ps, p: q, t, fx: ps.fx * (1 - k), fy: ps.fy * (1 - k) }; }
+        if (cur === 'qapilar') { const a = (N - 1) * (Math.PI / 4), r = lerp(P() ? 27 : 42, AP - 1.5, k), [q, t] = orbit(a, r, lerp(4.8, 3.6, k), lerp(P() ? 6.4 : 7.4, 3.6, k), 3); ps = { ...ps, p: q, t, fx: ps.fx * (1 - k), fy: ps.fy * (1 - k) }; }
         else if (cur === 'zaman') { ps.p.z -= k * 9; ps.t.z -= k * 9; }
         else ps.p.lerp(ps.t, k * 0.25);
       } else { st = next; sp = 0; ps = pose(next, 0); const k = 1 - smooth((f - 0.5) / 0.5); if (next === 'bag') { ps.p.multiplyScalar(1 + k * 0.5); } else if (next === 'zaman') { ps.p.z += k * 7; ps.t.z += k * 7; } else { ps.p.y += k * 1.2; ps.fov += k * 10; } }
@@ -128,8 +142,10 @@ export async function mountHome(canvas: HTMLCanvasElement, still: boolean) {
       sky.visible(w !== 'salon'); sky.hemi.visible = w !== 'salon'; scene.fog!.name = ''; (yol.visible ? yol : bag).add(wide.mesh); shadow = true;
       const b = w === 'bag'; Object.assign(sky.sun.shadow.camera, b ? { left: -9, right: 9, top: 10, bottom: -6 } : { left: -26, right: 26, top: 30, bottom: -20 }); sky.sun.shadow.camera.updateProjectionMatrix(); sky.sun.castShadow = w !== 'yol';
     }
-    veil.style.opacity = veilK.toFixed(3); refEl?.style.setProperty('--cix', (cur === 'ref' && odd ? 1 - smooth((f - 0.08) / 0.26) : 1).toFixed(3));
+    refEl?.style.setProperty('--cix', (cur === 'ref' && odd ? 1 - smooth((f - 0.08) / 0.26) : 1).toFixed(3));
 
+    if (ucus) { ps = ucusPoz(ucus, ps.tod); dirty = true; } else if (perde > 0) { perde = perde < 0.004 ? 0 : damp(perde, 0, 3.4, dt); dirty = true; }
+    veil.style.opacity = Math.max(veilK, perde).toFixed(3); if (perde > veilK) veil.style.background = VEIL.salon;
     // Açılış: kamera uzaqdan yaxınlaşır, günbəzin pəncərələri yanır
     if (intro > 0) { introT ||= performance.now(); intro = Math.max(0, 1 - (performance.now() - introT) / 2800); if (cur !== 'giris') intro = 0; const k = 1 - Math.pow(1 - intro, 3); ps.p.multiplyScalar(1 + 0.3 * k); ps.p.y += 7 * k; dirty = true; }
     // Əl ilə çevirmə: çöldə və bağda mərkəz ətrafında, içəridə baxış istiqaməti
@@ -150,11 +166,11 @@ export async function mountHome(canvas: HTMLCanvasElement, still: boolean) {
     } else scene.environmentIntensity = lerp(0.62, 0.22, st === 'nur' ? 1 : cur === 'ref' && odd ? smooth(f * 1.7) : 0);
 
     // Qapılar
-    const gi = cur === 'qapilar' || (st === 'qapilar') ? (odd ? (cur === 'qapilar' ? (f > 0.1 ? -1 : N - 1) : 0) : Math.round(gateAt(f))) : -1;
+    const gi = cur === 'qapilar' || (st === 'qapilar') ? (odd ? (cur === 'qapilar' ? N - 1 : 0) : Math.round(gateAt(f))) : -1;
     if (world === 'cole') {
       pav.target.forEach((_, k) => { pav.target[k] = st === 'qapilar' ? (k === gi ? 1 : hoverGate === k ? 0.5 : 0) : hoverGate === k ? 0.7 : 0; });
-      if (cur === 'qapilar' && odd) pav.target[0] = 1;
-      if (pav.update(dt, sky.state.night, Math.atan2(cam.position.x, cam.position.z), cur === 'qapilar' && odd && f > 0.1 ? 0 : gi)) shadow = true;
+      if (ucus) pav.target.forEach((_, k) => { pav.target[k] = k === ucus!.g ? 1 : 0; });
+      if (pav.update(dt, sky.state.night, Math.atan2(cam.position.x, cam.position.z), ucus ? ucus.g : gi)) shadow = true;
     }
     const gx = names.indexOf('qapilar'), gOn = cur === 'qapilar' && !odd ? Math.round(gateAt(f)) : i < gx || (i === gx - 1) ? 0 : N - 1; if (gOn !== onG) { onG = gOn; setOn(gateEls, gOn); }
     const vx = names.indexOf('ref'), vc = cur === 'ref' ? volAt(odd ? 1 : f) : i < vx ? 0 : vols.length - 1, vOn = Math.round(vc); if (vOn !== onV) { onV = vOn; setOn(volEls, vOn); setOn(dots, vOn); }
@@ -192,6 +208,8 @@ export async function mountHome(canvas: HTMLCanvasElement, still: boolean) {
     if (Math.abs(jt - j) > 2.2) j = jt - Math.sign(jt - j) * 0.35;
     j = rest ? jt : damp(j, jt, 7, dt);
     frame(dt, now / 1000);
+    if (ucus && performance.now() - ucus.t0 >= ucus.ms) { const u = ucus; ucus = null; perde = 1; u.son(); }
+    if (!ucus && perde < 0.9) document.documentElement.classList.remove('ucur');
     if (!rest) { if (raw > 0.03) slow++; else fast++; if (slow + fast > 50) { if (slow > 28 && post) { post.dispose(); post = null; } else if (slow > 28 && dpr > 0.8) { dpr = Math.max(0.8, dpr * 0.82); renderer.setPixelRatio(dpr); renderer.setSize(vw, vh, false); } slow = fast = 0; } }
     if (steps.length && now > 1200) steps.shift()!();
   };
@@ -205,20 +223,26 @@ export async function mountHome(canvas: HTMLCanvasElement, still: boolean) {
   /* ---------- Toxunma və göstərici: qapıya və cildə birbaşa basmaq olar ---------- */
   const ray = new THREE.Raycaster(), hitAt = (x: number, y: number) => {
     ray.setFromCamera(new THREE.Vector2((x / vw) * 2 - 1, -(y / vh) * 2 + 1), cam);
-    if (world === 'cole') { const g = pav.pick(ray); return g >= 0 ? { g, href: gateEls[g].querySelector('a')!.href } : null; }
+    if (world === 'cole') { const g = pav.pick(ray); return g >= 0 ? { g, href: gateEls[g].querySelector('a')!.href } : pav.pickBody(ray) ? { g: -1, ic: true, href: '' } : null; }
     if (world === 'salon') { const v = hall.pick(ray); return v >= 0 && names[Math.floor(j / 2)] === 'ref' ? { g: -1, v, href: volEls[v].querySelector('a')!.href } : null; }
     return null;
   };
   const free = (t: EventTarget | null) => !(t as HTMLElement)?.closest?.('a,button,input,dialog,.panel,header,footer,nav');
   let lastHit = 0;
   // Sürüşdürüb çevirmək: mətnin və düymələrin üstündə işləmir, telefonda şaquli sürüşmə səhifənindir (touch-action: pan-y)
-  let sx = 0, d0x = 0, moved = false, pid = -1; const bos = (t: EventTarget | null) => free(t) && !(t as HTMLElement).closest?.('p,h1,h2,ol,ul,blockquote,figure,article');
-  addEventListener('pointerdown', (e) => { moved = false; if (!e.isPrimary || e.button || !bos(e.target)) return; pid = e.pointerId; held = true; sx = e.clientX; d0x = dragT; if (coarse) { tx = (e.clientX / innerWidth) * 2 - 1; ty = (e.clientY / innerHeight) * 2 - 1; } });
-  addEventListener('pointermove', (e) => { if (!held || e.pointerId !== pid) return; const d = (e.clientX - sx) / vw; if (Math.abs(e.clientX - sx) > 6) { moved = true; document.body.style.cursor = 'grabbing'; } dragT = d0x + d * (coarse ? 1.5 : 2.2); dragAt = performance.now(); }, { passive: true });
+  let sx = 0, sy = 0, d0x = 0, moved = false, pid = -1; const bos = (t: EventTarget | null) => free(t) && !(t as HTMLElement).closest?.('p,h1,h2,ol,ul,blockquote,figure,article');
+  addEventListener('pointerdown', (e) => { moved = false; if (!e.isPrimary || e.button || ucus || !bos(e.target) || names[Math.floor(j / 2)] === 'qapilar') return; pid = e.pointerId; held = true; sx = e.clientX; sy = e.clientY; d0x = dragT; if (coarse) { tx = (e.clientX / innerWidth) * 2 - 1; ty = (e.clientY / innerHeight) * 2 - 1; } });
+  addEventListener('pointermove', (e) => { if (!held || e.pointerId !== pid) return; const d = (e.clientX - sx) / vw; if (!moved) { if (Math.abs(e.clientX - sx) < 16 || Math.abs(e.clientX - sx) < Math.abs(e.clientY - sy) * 1.5) return; moved = true; sx = e.clientX; document.body.style.cursor = 'grabbing'; return; } dragT = d0x + d * (coarse ? 1.5 : 2.2); dragAt = performance.now(); }, { passive: true });
   const burax = () => { if (!held) return; held = false; dragAt = performance.now(); document.body.style.cursor = ''; if (coarse) tx = ty = 0; }; addEventListener('pointerup', burax); addEventListener('pointercancel', burax);
   document.addEventListener('selectstart', (e) => { if (held) e.preventDefault(); });
   addEventListener('pointermove', (e) => { if (coarse || held) return; tx = (e.clientX / innerWidth) * 2 - 1; ty = (e.clientY / innerHeight) * 2 - 1; if (performance.now() - lastHit < 70) return; lastHit = performance.now(); const h = free(e.target) ? hitAt(e.clientX, e.clientY) : null; hoverGate = h?.g ?? -1; document.body.style.cursor = h ? 'pointer' : ''; }, { passive: true });
-  addEventListener('click', (e) => { if (moved || !free(e.target) || getSelection()?.toString()) return; const h = hitAt(e.clientX, e.clientY); if (!h) return; const k = 'v' in h ? h.v! : h.g, act = 'v' in h ? onV : names[Math.floor(j / 2)] === 'qapilar' ? onG : k; if (k === act) location.href = h.href; else go('v' in h ? 'ref' : 'qapilar', k); });
+  addEventListener('click', (e) => { if (moved || !free(e.target) || getSelection()?.toString()) return; const h = hitAt(e.clientX, e.clientY); if (!h) return;
+    if ('ic' in h) return iceri(); if (!('v' in h)) return uc(h.g, () => { location.href = h.href; });
+    if (h.v === onV) location.href = h.href; else go('ref', h.v!); });
+  document.querySelectorAll('[data-enter]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); iceri(); }));
+  // Uçuş dayandırıla bilər: səhifəni sürüşdürəndə kamera yerinə qayıdır. Geri düyməsi ilə qayıdanda pərdə açıq qalmasın
+  for (const n of ['wheel', 'touchmove']) addEventListener(n, () => { if (ucus && performance.now() - ucus.t0 < ucus.ms * 0.7) ucus = null; }, { passive: true });
+  addEventListener('pageshow', () => { ucus = null; perde = 0; dirty = true; });
   /** Siyahıdakı elementə uyğun sürüşmə yeri */
   function go(st: Stage, k: number) { const q = names.indexOf(st), m = marks[q], n = st === 'ref' ? vols.length : st === 'qapilar' ? N : yearEls.length; scrollTo({ top: m.s + ((k + 0.3) / n) * (m.e - m.s), behavior: 'smooth' }); }
   gateEls.forEach((e, k) => { e.addEventListener('pointerenter', () => { if (!coarse) hoverGate = k; }); e.addEventListener('pointerleave', () => (hoverGate = -1)); e.querySelector('a')!.addEventListener('focus', (ev) => { if ((ev.target as HTMLElement).matches(':focus-visible') && onG !== k) go('qapilar', k); }); });

@@ -87,6 +87,7 @@ const og = new URL(url('og.png'), Astro.site);
         }
         addEventListener('pagereveal', function (e) {
           var vt = e.viewTransition;
+          if (vt) { vt.ready.catch(function () {}); vt.finished.catch(function () {}); }
           if (!vt) return;
           var o = [0.5, 0.42];
           try { var s = JSON.parse(sessionStorage.getItem('ib3d:vt') || 'null'); if (s) o = s; sessionStorage.removeItem('ib3d:vt'); } catch (_) {}

@@ -150,11 +150,14 @@ export function makePavilion(mats: Mats, gates: Gate[], mobile: boolean) {
   const hTex = new THREE.CanvasTexture(halo('rgba(255,205,125,1)'));
   const glowS = new THREE.Sprite(new THREE.SpriteMaterial({ map: hTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 })); glowS.scale.set(9, 11, 1); root.add(glowS);
 
+  // Binanın gövdəsinə toxunmaq da içəri aparır
+  const govde = new THREE.Mesh(new THREE.CylinderGeometry(9.8, 9.8, 21, 16)); govde.position.y = 11.5; govde.visible = false; root.add(govde);
   const open = gates.map(() => 0), target = gates.map(() => 0);
   return {
     root, open, target, Y0,
     /** Klik üçün: şüanın kəsdiyi qapının nömrəsi */
     pick(ray: THREE.Raycaster) { return ray.intersectObjects(picks, false)[0]?.object.userData.i ?? -1; },
+    pickBody(ray: THREE.Raycaster) { return ray.intersectObject(govde, false).length > 0; },
     tick(time: number, px: number, night: number) { pU.t.value = time; pU.px.value = px; pU.k.value = 1 - night * 0.45; },
     update(dt: number, night: number, camAngle: number, active: number) {
       let moved = false;
