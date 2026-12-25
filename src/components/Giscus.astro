@@ -3,14 +3,11 @@ import { SITE } from '../lib/site';
 const g = SITE.giscus;
 const ready = Boolean(g.repoId && g.categoryId);
 ---
-<section class="giscus-box" aria-labelledby="serhler-h">
+{/* Şərh xidməti qurulmayınca bölmə görünmür */}
+{ready && <section class="giscus-box" aria-labelledby="serhler-h">
   <h2 id="serhler-h">Şərhlər</h2>
-  {ready ? (
-    <div class="giscus" data-repo={g.repo} data-repo-id={g.repoId} data-category={g.category} data-category-id={g.categoryId}></div>
-  ) : (
-    <p class="muted">Şərhlər bölməsi hələ aktiv edilməyib. Aktiv olanda burada GitHub hesabı ilə şərh yazmaq mümkün olacaq.</p>
-  )}
-</section>
+  <div class="giscus" data-repo={g.repo} data-repo-id={g.repoId} data-category={g.category} data-category-id={g.categoryId}></div>
+</section>}
 {ready && (
   <script>
     const box = document.querySelector<HTMLElement>('.giscus');

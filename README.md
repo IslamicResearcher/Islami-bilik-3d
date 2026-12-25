@@ -41,6 +41,13 @@ npm run dev      # http://localhost:4321/Islami-bilik-3d/
 npm run build    # dist/ qovluğu + axtarış indeksi
 ```
 
+## Axtarış, paylaşım və qaydalar
+
+- Başlıq, təsvir, paylaşım kartı və schema.org məlumatı: `src/layouts/Base.astro`, `src/layouts/Read.astro`. Fəslin təsviri ilk adi abzasdan avtomatik götürülür (`ozet`).
+- `sitemap-index.xml`, `robots.txt`, `rss.xml`, `llms.txt` saytla birlikdə qurulur.
+- `/mexfilik/`, `/sertler/`, `/suallar/`: məxfilik, istifadə şərtləri, suallar. Statistika və ya şərh xidməti (Giscus) qoşulsa, əvvəlcə `mexfilik.astro` yenilənməlidir.
+- Yazılar iki nəşrdə eynidir, ona görə 3D nəşrdə yazıların canonical ünvanı əsas nəşrə (`Islami-bilik`) baxır. Bunu dəyişmək üçün: `src/lib/site.ts` → `esasUnvan` və `astro.config.mjs`-dəki sitemap süzgəci.
+
 ## Lisenziyalar
 
 - Qurani-Kərim mətni: The Noble Qur'an Encyclopedia (QuranEnc), [quran-json](https://github.com/risan/quran-json) paketi vasitəsilə, CC-BY-4.0.

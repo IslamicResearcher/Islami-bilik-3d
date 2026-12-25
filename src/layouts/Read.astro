@@ -4,7 +4,7 @@ import Icon from '../components/Icon.astro';
 import Quiz from '../components/Quiz.astro';
 import Giscus from '../components/Giscus.astro';
 import Mohur from '../components/Mohur.astro';
-import { tarixYaz, duzelisLink, tarixceLink } from '../lib/site';
+import { SITE, ozet, tarixYaz, duzelisLink, tarixceLink, url } from '../lib/site';
 import { fold } from '../lib/text.mjs';
 
 interface Nav { basliq: string; link: string }
@@ -16,8 +16,16 @@ interface Props {
 const p = Astro.props;
 const path = Astro.url.pathname;
 const vt = path.replace(/\/+$/, '').split('/').pop()!.replace(/[^a-z0-9-]/gi, '-');
+const tesvir = p.tesvir ?? ozet(p.body) ?? p.sitat;
+const abs = (l: string) => new URL(l, Astro.site).href;
+const sayt = { '@type': 'Organization', name: SITE.ad, url: abs(url()) };
+const iz = [{ ad: 'Ana səhifə', link: url() }, ...(p.kicker ? [p.kicker] : []), { ad: p.basliq, link: path }];
+const ld = { '@context': 'https://schema.org', '@graph': [
+  { '@type': 'Article', headline: p.basliq, description: tesvir, inLanguage: 'az', url: abs(path), image: abs(url('og.jpg')), dateModified: p.yenilenme?.toISOString(), author: p.muellif && p.muellif !== 'Portal müəllifi' ? { '@type': 'Person', name: p.muellif } : sayt, publisher: sayt },
+  { '@type': 'BreadcrumbList', itemListElement: iz.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.ad, item: abs(x.link) })) },
+] };
 ---
-<Base title={p.basliq} description={p.tesvir} vurgu={p.vurgu}>
+<Base title={p.basliq} description={tesvir} vurgu={p.vurgu} nov="article" ld={ld}>
   <div class="tesbeh" aria-hidden="true" data-tesbeh>
     <span class="tb-ip"></span>
     {Array.from({ length: 33 }, (_, i) => <span class:list={['tb', (i === 10 || i === 21) && 'tb-ara']} style={`--i:${i}`}></span>)}
@@ -115,7 +123,8 @@ const vt = path.replace(/\/+$/, '').split('/').pop()!.replace(/[^a-z0-9-]/gi, '-
   .meta span { display: inline-flex; gap: 0.3rem; align-items: center; }
   .meta .author { font-weight: 600; color: #fff8ec; }
   .meta a { color: inherit; }
-  .meta .tag { background: color-mix(in srgb, var(--rb-acc) 20%, transparent); color: var(--rb-acc); }
+  .meta .tag { background: color-mix(in srgb, var(--rb-acc) 20%, transparent); color: color-mix(in srgb, var(--rb-acc) 35%, #fffaf0); }
+  .reader-tools .chip[aria-pressed='true'] { color: #1d120c; }
   .reader-tools { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.5rem 0 0; }
   @media (max-width: 700px) {
     .read-band { padding: 7rem 0 3.6rem; }

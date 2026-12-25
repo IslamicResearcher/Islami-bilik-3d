@@ -1,0 +1,37 @@
+---
+// Tez-tez verilən suallar. Cavablar yalnız portalın öz imkanlarından və qaydalarındandır; dini hökm yazılmır.
+import PageHead from '../components/PageHead.astro';
+import Base from '../layouts/Base.astro';
+import { url, SITE } from '../lib/site';
+const a = (yol: string, ad: string) => `<a href="${url(yol)}">${ad}</a>`;
+const S: [string, string][] = [
+  ['Portal pulludur? Qeydiyyat lazımdır?', 'Xeyr. Bütün səhifələr pulsuzdur və hesab açmadan oxunur.'],
+  ['Haradan başlamaq yaxşıdır?', `${a('yollar/portalla-tanisliq/', 'Portalla tanışlıq')} yolu bölmələri bir-bir göstərir. Konkret mövzu axtarırsınızsa, ${a('kitabxana/', 'Kitabxanaya')} keçin və ya ${a('axtaris/', 'axtarışdan')} istifadə edin.`],
+  ['Toxum, fidan və ağac nə deməkdir?', `${a('qeydler/', 'Düşüncə dəftərindəki')} yazının nə qədər işləndiyini göstərir. Toxum ilk fikirdir, fidan üzərində işlənən yazıdır, ağac tamamlanmış yazıdır.`],
+  ['Quran mətni və məalı haradandır?', `Ərəb mətni The Noble Qur'an Encyclopedia (QuranEnc) mənbəlidir. Azərbaycanca məal Z. Bünyadov və V. Məmmədəliyevindir. Siyahı: ${a('menbeler/', 'Mənbələr')}.`],
+  ['Hədislərin dərəcəsi göstərilir?', `Hədis bazasındakı hər hədisdə mənbə və dərəcə yazılır. Dərəcə bilinmirsə, “dərəcəsi göstərilməyib” qeydi görünür. Qaydalar: ${a('metodologiya/', 'Metodologiya')}.`],
+  ['Portal fətva verir?', 'Xeyr. Yazılar öyrənmək üçündür. Şəxsi dini məsələdə etibar etdiyiniz alimə müraciət edin.'],
+  ['Əlfəcin və qeydlərim harada saxlanılır?', `Yalnız sizin brauzerinizdə. Onları ${a('refim/', 'Rəfim')} səhifəsində görürsünüz. Ətraflı: ${a('mexfilik/', 'Məxfilik siyasəti')}.`],
+  ['Qeydlərimi başqa cihaza necə köçürüm?', `${a('refim/', 'Rəfim')} səhifəsində “Hamısını yüklə (JSON)” düyməsinə basın. Yeni cihazda eyni səhifəni açıb həmin faylı “Fayldan geri yüklə” ilə seçin.`],
+  ['İnternetsiz oxumaq olar?', 'Bəli. Açdığınız səhifələr yadda qalır və bağlantı olmayanda da açılır. Telefonda brauzer menyusundan “Ana ekrana əlavə et” seçsəniz, portal tətbiq kimi açılar.'],
+  ['Yazının ölçüsünü və fonu necə dəyişim?', 'Yuxarıdakı “Oxu ayarları” düyməsi ilə. Orada rejim, şrift ölçüsü və sətir aralığı var.'],
+  ...(SITE.ucOlculu ? [['3D səhnə telefonumda ləng işləyir. Nə edim?', '“Oxu ayarları”nda “3D səhnələri göstər” seçimini söndürün. Yazılar olduğu kimi qalır.'] as [string, string]] : []),
+  ['Saytın niyə iki versiyası var?', `Yazılar eynidir, görünüş fərqlidir. ${SITE.ucOlculu ? 'Bu, 3D nəşrdir.' : 'Bu, əsas nəşrdir.'} <a href="${SITE.digerNesr}">${SITE.ucOlculu ? 'Əsas nəşrə' : '3D nəşrə'} keçin</a>. Əlfəcin və qeydlər iki nəşr arasında ortaq deyil.`],
+  ['Səhv gördüm. Necə bildirim?', `Oxu səhifəsinin sonunda “Düzəliş təklif et” linki var. O, <a href="${SITE.repo}/issues/new" rel="noopener">GitHub-da müraciət</a> açır, bunun üçün GitHub hesabı lazımdır.`],
+];
+const duz = (h: string) => h.replace(/<[^>]+>/g, '');
+const ld = { '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: 'az', mainEntity: S.map(([name, c]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text: duz(c) } })) };
+---
+<Base title="Tez-tez verilən suallar" description="İslami bilik portalı haqqında suallar: haradan başlamaq, internetsiz oxu, qeydləri köçürmək, Quran məalı və hədis dərəcələri." ld={ld} oz>
+  <PageHead title="Tez-tez verilən suallar">Portaldan istifadə haqqında qısa cavablar.</PageHead>
+  <article class="wrap-narrow page" data-pagefind-body>
+    {S.map(([sual, cavab]) => <section><h2>{sual}</h2><p set:html={cavab} /></section>)}
+  </article>
+</Base>
+<style>
+  .page { padding-top: 1rem; }
+  section { padding: 1.2rem 0; border-bottom: 1px solid var(--line); }
+  section:last-child { border-bottom: 0; }
+  h2 { margin: 0 0 0.4rem; font-size: var(--step-1); }
+  p { margin: 0; }
+</style>

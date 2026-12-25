@@ -34,11 +34,17 @@ const year = new Date().getFullYear();
         <p class="foot-h">Portal</p>
         <a href={url('haqqinda/')}>Haqqında</a>
         <a href={url('metodologiya/')}>Metodologiya</a>
+        <a href={url('suallar/')}>Suallar</a>
         <a href={url('refim/')}>Rəfim</a>
         <a href={`${SITE.repo}/issues/new`} rel="noopener">Düzəliş təklif et</a>
         <a href={SITE.repo} rel="noopener">Mənbə kodu</a>
       </nav>
     </div>
+    <nav class="foot-rules" aria-label="Qaydalar">
+      <a href={url('mexfilik/')}>Məxfilik siyasəti</a>
+      <a href={url('sertler/')}>İstifadə şərtləri</a>
+      <a href={SITE.digerNesr}>{SITE.ucOlculu ? 'Əsas nəşr' : '3D nəşr'}</a>
+    </nav>
     <p class="foot-legal">
       Qurani-Kərim mətni: The Noble Qur'an Encyclopedia (QuranEnc), quran-json paketi vasitəsilə, CC-BY-4.0. Azərbaycanca məal: Z. Bünyadov və V. Məmmədəliyev (Tanzil.net, qeyri-kommersiya istifadə şərti ilə). Şriftlər: Reem Kufi, Readex Pro, Alegreya, Amiri (SIL Open Font License). {year}
     </p>
@@ -60,7 +66,8 @@ const year = new Date().getFullYear();
   .foot-h { font-family: var(--f-display); font-weight: 600; color: var(--kehreba); margin: 0 0 0.7rem; font-size: 1.02rem; }
   nav a { display: block; width: fit-content; color: #d3dbf3; text-decoration: none; padding: 0.28rem 0; font-size: 0.95rem; transition: color var(--t-quick) var(--ease), transform var(--t-std) var(--e-enter); }
   nav a:hover { color: #fff7ea; transform: translateX(4px); }
-  .foot-legal { margin: 3rem 0 0; padding-top: 1.2rem; border-top: 1px solid rgba(255, 247, 234, 0.12); font-size: 0.8rem; color: #a3b0d6; }
+  .foot-rules { display: flex; flex-wrap: wrap; gap: 0.2rem 1.6rem; margin-top: 2.6rem; }
+  .foot-legal { margin: 0.8rem 0 0; padding-top: 1.2rem; border-top: 1px solid rgba(255, 247, 234, 0.12); font-size: 0.8rem; color: #a3b0d6; }
   @media (max-width: 920px) {
     .site-footer { padding-bottom: 6.5rem; }
     .foot-grid { grid-template-columns: 1fr 1fr; }

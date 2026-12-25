@@ -12,7 +12,8 @@ export default defineConfig({
   base,
   trailingSlash: 'always',
   build: { format: 'directory' },
-  integrations: [sitemap({ filter: (page) => !page.includes('/oflayn/') })],
+  // Yazıların əsas ünvanı köhnə nəşrdir (src/lib/site.ts → esasUnvan), ona görə xəritədə yalnız bu nəşrə aid səhifələr var
+  integrations: [sitemap({ filter: (page) => /^(|mexfilik\/|sertler\/|suallar\/)$/.test(page.split(`${base}/`)[1]) })],
   markdown: {
     remarkPlugins: [remarkDirective, [remarkIslami, { base }]],
   },

@@ -1,0 +1,33 @@
+---
+import PageHead from '../components/PageHead.astro';
+import Base from '../layouts/Base.astro';
+import { url, SITE } from '../lib/site';
+---
+<Base title="Məxfilik siyasəti" description="İslami bilik portalı ziyarətçi haqqında nə saxlayır, nə saxlamır və brauzerinizdəki məlumatı necə silmək olar." oz>
+  <PageHead title="Məxfilik siyasəti">Portalda qeydiyyat, reklam, sayğac və izləmə kukisi yoxdur. Oxuduqlarınız və qeydləriniz sizin brauzerinizdə qalır, bizə göndərilmir.</PageHead>
+  <article class="wrap-narrow page" data-pagefind-body>
+    <h2>Nə toplanmır</h2>
+    <p>Portal sizdən ad, e-poçt və ya telefon istəmir. Ziyarətçi statistikası aparılmır. Portal kuki (cookie) yazmır, ona görə razılıq pəncərəsi də göstərilmir.</p>
+    <h2>Brauzerinizdə nə saxlanılır</h2>
+    <p>Aşağıdakılar yalnız sizin cihazınızda, brauzerin yaddaşında durur:</p>
+    <ul>
+      <li>oxu ayarları: rejim, şrift ölçüsü, sətir aralığı{SITE.ucOlculu && ', 3D səhnələrin açıq və ya bağlı olması'};</li>
+      <li>əlfəcinlər və hər yazıda qaldığınız yer;</li>
+      <li>səhifələrə yazdığınız şəxsi qeydlər;</li>
+      <li>fləşkart və test nəticələri;</li>
+      <li>son açdığınız səhifələrin surəti: onlar internetsiz də açılsın deyə.</li>
+    </ul>
+    <p>Eyni brauzerdən istifadə edən başqa adam bu məlumatı görə bilər. Ortaq kompüterdə şəxsi qeyd yazmamaq daha yaxşıdır.</p>
+    <h2>Məlumatı necə silmək və ya köçürmək olar</h2>
+    <p>Brauzerin ayarlarında bu sayt üçün “sayt məlumatlarını sil” əmrini seçin. Bu, əlfəcin və qeydləri də silir. Əvvəlcə nüsxə saxlamaq istəyirsinizsə, <a href={url('refim/')}>Rəfim</a> səhifəsində onları fayla yükləyin.</p>
+    <h2>Saytın yerləşdiyi xidmət</h2>
+    <p>Portal GitHub Pages xidmətində yerləşir. GitHub öz sənədində bildirir ki, belə saytlara daxil olanların IP ünvanını təhlükəsizlik məqsədilə qeydə alır və saxlayır. Portal bu qeydləri görmür. Ətraflı: <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub-ın məxfilik bəyanatı</a> (ingiliscə).</p>
+    <h2>Başqa saytlara keçidlər</h2>
+    <p>Səhifələrdə GitHub, quran.com, quranenc.com və tanzil.net saytlarına linklər var. Onları açanda həmin saytların öz qaydaları işləyir. Şriftlər və şəkillər portalın öz ünvanından yüklənir.</p>
+    <h2>Düzəliş təklifi göndərəndə</h2>
+    <p>“Düzəliş təklif et” linki GitHub-da müraciət səhifəsi açır. Orada yazdıqlarınız və GitHub adınız hamıya açıq görünür. Ora şəxsi məlumat yazmayın.</p>
+    <h2>Dəyişikliklər</h2>
+    <p>Portala statistika və ya şərh xidməti əlavə olunsa, bu səhifə əvvəlcədən yenilənəcək. Son yenilənmə: 25 dekabr 2026.</p>
+  </article>
+</Base>
+<style>.page { padding-top: 2rem; } .page > h2:first-child { margin-top: 0; }</style>

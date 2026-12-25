@@ -11,7 +11,13 @@ import { url } from '../lib/site';
       <input id="q404" name="q" type="search" placeholder="Nə axtarırdınız?" />
       <button class="btn" type="submit">Axtar</button>
     </form>
-    <p><a href={url()}>Ana səhifəyə qayıt</a></p>
+    <h2>Bəlkə bunlardan biri</h2>
+    <ul>
+      <li><a href={url()}>Ana səhifə</a></li>
+      <li><a href={url('kitabxana/')}>Kitabxana</a>: bütün yazılar bir yerdə</li>
+      <li><a href={url('silsileler/')}>Silsilələr</a>: fəsil-fəsil oxu</li>
+      <li><a href={url('lugat/')}>Lüğət</a>: terminlərin izahı</li>
+    </ul>
   </section>
 </Base>
 <style>

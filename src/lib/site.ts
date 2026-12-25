@@ -6,6 +6,12 @@ export const SITE = {
   ad: 'İslami bilik',
   tesvir: 'Azərbaycan dilində İslami bilik portalı: məqalələr, kitablar, interaktiv silsilələr və fəlsəfi qeydlər.',
   repo: 'https://github.com/IslamicResearcher/Islami-bilik-3d',
+  ogAlt: 'Gecə səması altında firuzəyi günbəzli səkkiz qapılı bina, yanında “İslami bilik” yazısı',
+  ucOlculu: true,
+  /** Eyni yazıların o biri nəşri */
+  digerNesr: 'https://islamicresearcher.github.io/Islami-bilik/',
+  /** Yazılar iki ünvanda eynidir. Axtarış sistemləri üçün əsas ünvan budur; 3D nəşri əsas etmək üçün boş sətir yazın */
+  esasUnvan: 'https://islamicresearcher.github.io/Islami-bilik/',
   // Şərhlər üçün: giscus.app saytında repo seçiləndən sonra bu iki dəyəri doldurun
   giscus: { repo: 'IslamicResearcher/Islami-bilik-3d', repoId: '', category: 'Şərhlər', categoryId: '' },
 };
@@ -60,6 +66,22 @@ export function sonYenilenme(filePath?: string, fallback?: Date) {
 export function oxuVaxti(body = '') {
   const words = body.replace(/```[\s\S]*?```/g, '').replace(/[#>*_`\[\]|:-]/g, ' ').split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(words / 200));
+}
+
+/** Mətni söz sərhədində kəsir */
+export function qisalt(s: string, n = 158) {
+  const t = s.replace(/\s+/g, ' ').trim();
+  if (t.length <= n) return t;
+  const k = t.slice(0, n - 1).replace(/\s+\S*$/, '').replace(/[\s,;:–(“-]+$/, '');
+  return /[.?!]$/.test(k) ? k : `${k}…`;
+}
+/** Axtarış nəticəsi üçün təsvir: yazının ilk adi abzası (ayə, rəvayət və başlıq götürülmür) */
+export function ozet(body = '') {
+  const p = body.replace(/^:::\w+[\s\S]*?^:::\s*$/gm, '').split(/\n\s*\n/).map((x) => x.trim())
+    .find((x) => x.length > 40 && !/^(#|>|[-*|] |\d+\.|\||:::|<|!\[|\[\[(ayə|hədis):[^\]]*\]\]$)/.test(x));
+  if (!p) return undefined;
+  return qisalt(p.replace(/\[\[([^\]]+)\]\]/g, (_, x) => { const d = x.split('|').pop()!; return /^(ayə|hədis):/.test(d) ? '' : d.replace(/^[@#]/, ''); })
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[*_`]/g, '').replace(/\(\s*\)/g, '').replace(/\s+([.,;])/g, '$1'));
 }
 
 export function tarixceLink(filePath?: string) {

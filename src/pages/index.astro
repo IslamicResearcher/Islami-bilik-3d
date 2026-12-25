@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import { readFileSync } from 'node:fs';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import { url, hamisi, tarixYaz, KATEQORIYALAR, MOVZU_SLUG as KCLASS, MOVZU_DESC as KDESC } from '../lib/site';
+import { SITE, url, hamisi, tarixYaz, KATEQORIYALAR, MOVZU_SLUG as KCLASS, MOVZU_DESC as KDESC } from '../lib/site';
 
 const all = await hamisi();
 const silsileler = (await getCollection('silsileler')).sort((a, b) => a.data.sira - b.data.sira);
@@ -53,7 +53,7 @@ const ticker = lugat.map((l) => ({ t: l.data.termin, ar: l.data.ereb }));
 // Səkkiz qapı: səkkiz qapılı binanın hər qapısı bir mövzuya açılır
 const gates = movzular;
 ---
-<Base>
+<Base ld={{ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.ad, description: SITE.tesvir, inLanguage: 'az', url: new URL(url(), Astro.site).href }}>
   <script is:inline>
     // Səhnənin rejimi səhifə çəkilməzdən əvvəl seçilir (düzülüş sonradan tullanmasın)
     (function () {
@@ -474,7 +474,7 @@ const gates = movzular;
     .iqra-ar { font-size: 1.55rem; line-height: 1.8; }
     .iqra-az { font-size: 1.05rem; margin: 0.1rem 0; }
     .iqra figcaption { font-size: 0.74rem; }
-    :global(.has-3d) .hero-main, :global(.still-3d) .hero-main { padding-top: 22svh; }
+    :global(.has-3d) .hero-main, :global(.still-3d) .hero-main { padding-top: 13svh; }
     .hero-title { font-size: clamp(2.9rem, 14vw, 4.6rem); margin-bottom: 0.5rem; }
     .hero-lead { font-size: 0.97rem; margin-bottom: 0.8rem; }
     .today-sec { padding-bottom: 7rem; }

@@ -14,7 +14,7 @@ const back = await geriBaglantilar('yer', e.id);
 const hadiseler = (await getCollection('hadiseler')).filter((h) => h.data.yer === e.id).sort((a, b) => a.data.miladi - b.data.miladi);
 const yerler = all.map((y) => ({ id: y.id, ...y.data }));
 ---
-<Base title={d.ad} description={d.qisa}>
+<Base title={d.ad} description={`${d.ad}: ${d.qisa.replace(/\.$/, '')}. Yerin xəritəsi, burada baş verən hadisələr və adının keçdiyi yazılar.`}>
   <EntBand seed={e.id} />
   <article class="wrap ent">
     <div class="wrap-narrow" data-pagefind-body>

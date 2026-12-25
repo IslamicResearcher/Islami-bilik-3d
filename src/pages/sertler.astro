@@ -1,0 +1,25 @@
+---
+import PageHead from '../components/PageHead.astro';
+import Base from '../layouts/Base.astro';
+import { url, SITE } from '../lib/site';
+---
+<Base title="İstifadə şərtləri" description="İslami bilik portalındakı yazılardan necə istifadə etmək olar: sitat, paylaşma, Quran mətni və məalı, məsuliyyət." oz>
+  <PageHead title="İstifadə şərtləri">Portalı oxumaq pulsuzdur və qeydiyyat tələb etmir. Yazılardan istifadə edərkən bu qaydalara əməl edin.</PageHead>
+  <article class="wrap-narrow page" data-pagefind-body>
+    <h2>Oxumaq və paylaşmaq</h2>
+    <p>İstənilən səhifənin linkini paylaşa bilərsiniz. Yazılardan qısa sitat gətirəndə portalın adını və səhifənin ünvanını göstərin.</p>
+    <h2>Mətnləri köçürmək</h2>
+    <p>Yazıların hüquqları müəlliflərinə məxsusdur. Məqaləni, fəsli və ya kitabı bütünlüklə başqa yerdə yayımlamaq, yaxud ondan qazanc üçün istifadə etmək istəyirsinizsə, əvvəlcə icazə alın. Mənbə kodunun GitHub-da açıq olması mətnləri yaymaq icazəsi demək deyil.</p>
+    <h2>Quran mətni və məal</h2>
+    <p>Ərəb mətni The Noble Qur'an Encyclopedia (QuranEnc) mənbəlidir və CC-BY-4.0 lisenziyası ilə verilir. Azərbaycanca məal Z. Bünyadov və V. Məmmədəliyevindir, Tanzil.net-dən qeyri-kommersiya şərti ilə götürülüb. Onları istifadə edəndə həmin mənbələrin şərtlərinə baxın: <a href={url('menbeler/')}>Mənbələr</a>.</p>
+    <h2>Portal fətva vermir</h2>
+    <p>Yazılar öyrənmək üçündür. Şəxsi dini məsələnizdə etibar etdiyiniz alimə müraciət edin. Rəvayətin, müəllif şərhinin və fəlsəfi fikrin necə ayrıldığını <a href={url('metodologiya/')}>Metodologiya</a> səhifəsi izah edir.</p>
+    <h2>Səhvlər</h2>
+    <p>Mənbələr yoxlanılır, amma səhv qala bilər. Səhv görsəniz, oxu səhifəsinin sonundakı “Düzəliş təklif et” linkindən və ya <a href={`${SITE.repo}/issues/new`} rel="noopener">GitHub-dan</a> yazın. Portal olduğu kimi təqdim olunur. Fasiləsiz işləyəcəyinə zəmanət verilmir.</p>
+    <h2>Müəllif hüququ müraciəti</h2>
+    <p>Hüququnuz olan mətnin burada icazəsiz yerləşdiyini düşünürsünüzsə, <a href={`${SITE.repo}/issues/new`} rel="noopener">GitHub-da müraciət açın</a> və səhifənin ünvanını göstərin. Müraciətlər hamıya açıq görünür.</p>
+    <h2>Dəyişikliklər</h2>
+    <p>Bu şərtlər yenilənə bilər. Son yenilənmə: 25 dekabr 2026. Məlumatlarınız barədə: <a href={url('mexfilik/')}>Məxfilik siyasəti</a>.</p>
+  </article>
+</Base>
+<style>.page { padding-top: 2rem; } .page > h2:first-child { margin-top: 0; }</style>
