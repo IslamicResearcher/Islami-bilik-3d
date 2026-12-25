@@ -94,9 +94,12 @@ const og = new URL(url('og.jpg'), Astro.site);
           }
           return out;
         }
+        // Keçid yarımçıq qalsa, səhifə adi qaydada açılır; konsola xəta yazılmasın
+        function sakit(vt) { if (vt) [vt.ready, vt.finished, vt.updateCallbackDone].forEach(function (p) { if (p) p.catch(function () {}); }); }
+        addEventListener('pageswap', function (e) { sakit(e.viewTransition); });
         addEventListener('pagereveal', function (e) {
           var vt = e.viewTransition;
-          if (vt) { vt.ready.catch(function () {}); vt.finished.catch(function () {}); }
+          sakit(vt);
           if (!vt) return;
           var o = [0.5, 0.42];
           try { var s = JSON.parse(sessionStorage.getItem('ib3d:vt') || 'null'); if (s) o = s; sessionStorage.removeItem('ib3d:vt'); } catch (_) {}
