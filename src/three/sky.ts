@@ -16,7 +16,7 @@ const KEYS: Key[] = [
 export function makeSky(scene: THREE.Scene, mobile: boolean) {
   const U = { uTop: { value: col('#000') }, uMid: { value: col('#000') }, uHor: { value: col('#000') }, uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSun: { value: col('#fff') }, uSunK: { value: 1 }, uT: { value: 0 }, uCl: { value: 0.6 } };
   const dome = new THREE.Mesh(new THREE.SphereGeometry(700, 40, 24), new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, fog: false, uniforms: U, defines: { OKT: mobile ? 3 : 5 },
+    side: THREE.BackSide, depthWrite: false, fog: false, uniforms: U, defines: { OKT: mobile ? 3 : 4 },
     vertexShader: 'varying vec3 d; void main(){ d = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
     fragmentShader: `varying vec3 d; uniform vec3 uTop,uMid,uHor,uSun,uSunDir; uniform float uSunK,uT,uCl;
       float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
@@ -33,7 +33,7 @@ export function makeSky(scene: THREE.Scene, mobile: boolean) {
         #include <colorspace_fragment>
       }`,
   }));
-  dome.renderOrder = -10; dome.frustumCulled = false;
+  dome.renderOrder = 10; /* binadan sonra: örtülən piksellərdə buludlar hesablanmır */ dome.frustumCulled = false;
 
   // Ulduzlar: xırda yumşaq nöqtələr
   const N = mobile ? 700 : 1500, rnd = mulberry(29), pos = new Float32Array(N * 3), sz = new Float32Array(N);

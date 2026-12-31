@@ -13,7 +13,7 @@ const pc = px.getContext('2d', { willReadFrequently: true })!;
 function css(c: string) { pc.clearRect(0, 0, 1, 1); pc.fillStyle = '#c98a3f'; pc.fillStyle = c; pc.fillRect(0, 0, 1, 1); const [r, g, b, a] = pc.getImageData(0, 0, 1, 1).data; return { c: new THREE.Color().setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace), a: a / 255 }; }
 
 interface Stage { r: THREE.WebGLRenderer; cam: THREE.PerspectiveCamera; scene: THREE.Scene; canvas: HTMLCanvasElement; step(fn: (dt: number, t: number) => boolean): void; wake(): void }
-function stage(host: HTMLElement, cls: string, fov: number, maxDpr = 2): Stage {
+function stage(host: HTMLElement, cls: string, fov: number, maxDpr = 1.5): Stage {
   const canvas = document.createElement('canvas'); canvas.className = cls; canvas.setAttribute('aria-hidden', 'true'); host.append(canvas);
   const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.1;
@@ -92,7 +92,7 @@ export function mountSeal(host: HTMLElement) {
 export function mountGrow(sec: HTMLElement) {
   const old = sec.querySelector('svg.grow-art'); if (!old) return;
   const host = document.createElement('div'); host.className = 'grow3d'; old.before(host);
-  const st = stage(host, 'grow3d-c', 20, 1.75), { scene, cam, r } = st; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
+  const st = stage(host, 'grow3d-c', 20, 1.4), { scene, cam, r } = st; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
   const mats = materials(), tile = belt(mats.kasiT, 24, 1);
   const defs = [{ k: 'toxum', g: 0.165, s: 2.2, seed: 4 }, { k: 'fidan', g: 0.36, s: 1.45, seed: 9 }, { k: 'agac', g: 1, s: 0.86, seed: 4 }];
   const soil = new THREE.MeshStandardMaterial({ color: '#5d3f28', roughness: 1 });
