@@ -58,7 +58,11 @@ const gates = movzular;
     // Səhnənin rejimi səhifə çəkilməzdən əvvəl seçilir (düzülüş sonradan tullanmasın)
     (function () {
       var d = document.documentElement, ok = false;
-      try { ok = !!document.createElement('canvas').getContext('webgl2'); } catch (e) {}
+      // Qrafik kart olmayanda 3D donur: belə cihazda düz görünüş açılır
+      try {
+        var g = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true }), i = g && g.getExtension('WEBGL_debug_renderer_info');
+        ok = !!g && !/swiftshader|llvmpipe|basic render/i.test(i ? g.getParameter(i.UNMASKED_RENDERER_WEBGL) : '');
+      } catch (e) {}
       if (!ok || d.dataset.scene === 'off') return;
       d.classList.add(matchMedia('(prefers-reduced-motion: reduce)').matches ? 'still-3d' : 'has-3d');
     })();
@@ -406,6 +410,8 @@ const gates = movzular;
   /* Binaya uçanda yazılar çəkilir, qapı tam görünür */
   .hero-in, .ticker, .pin-in { transition: opacity 260ms var(--ease); }
   .hero::before { transition: opacity 260ms var(--ease); }
+  /* 3D işləməyəndə eyni səhnənin sabit şəkli görünür (src/three-dən çəkilib); 3D olanda yüklənmir */
+  :global(html:not(.has-3d, .still-3d)) .hero::before { background: linear-gradient(90deg, rgba(13, 26, 74, 0.86), rgba(13, 26, 74, 0.6) 36%, transparent 62%), url('../assets/bina.webp') 50% 40% / cover no-repeat; }
   :global(.ucur) .hero-in, :global(.ucur) .ticker, :global(.ucur) .hero::before, :global(.ucur) .pin-in { opacity: 0; pointer-events: none; }
 
   /* 5. Nur */
@@ -468,6 +474,7 @@ const gates = movzular;
 
   @media (max-aspect-ratio: 95/100) {
     .hero::before { background: linear-gradient(180deg, rgba(13, 26, 74, 0.78), rgba(13, 26, 74, 0.2) 34%, transparent 42%, rgba(13, 26, 74, 0.72) 53%, rgba(10, 20, 60, 0.92) 66%); }
+    :global(html:not(.has-3d, .still-3d)) .hero::before { background: linear-gradient(180deg, rgba(13, 26, 74, 0.78), rgba(13, 26, 74, 0.2) 34%, transparent 42%, rgba(13, 26, 74, 0.72) 53%, rgba(10, 20, 60, 0.92) 66%), url('../assets/bina-m.webp') 50% 0 / cover no-repeat; }
     .hero-in { justify-content: space-between; padding: 5rem 0 2.6rem; }
     .iqra { padding: 0; }
     .hero-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.3rem; }

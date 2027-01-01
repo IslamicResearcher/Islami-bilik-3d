@@ -2,7 +2,7 @@
 // Çəkiliş yalnız nəsə dəyişəndə işləyir; səhifə sakit olanda heç bir kadr çəkilmir.
 import * as THREE from 'three';
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
-import { belt, clamp, damp, environment, lerp, materials, octa, smooth, tam } from './kit';
+import { belt, clamp, damp, environment, hisse, lerp, materials, octa, smooth } from './kit';
 import { makeTree } from './tree';
 
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -12,31 +12,32 @@ const px = document.createElement('canvas'); px.width = px.height = 1;
 const pc = px.getContext('2d', { willReadFrequently: true })!;
 function css(c: string) { pc.clearRect(0, 0, 1, 1); pc.fillStyle = '#c98a3f'; pc.fillStyle = c; pc.fillRect(0, 0, 1, 1); const [r, g, b, a] = pc.getImageData(0, 0, 1, 1).data; return { c: new THREE.Color().setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace), a: a / 255 }; }
 
-interface Stage { r: THREE.WebGLRenderer; cam: THREE.PerspectiveCamera; scene: THREE.Scene; canvas: HTMLCanvasElement; step(fn: (dt: number, t: number) => boolean): void; wake(): void }
-function stage(host: HTMLElement, cls: string, fov: number, maxDpr = 1.5): Stage {
+interface Stage { r: THREE.WebGLRenderer; cam: THREE.PerspectiveCamera; scene: THREE.Scene; canvas: HTMLCanvasElement; step(fn: (dt: number, t: number) => boolean): void; wake(): void; /** Şeyderləri arxa planda yığ və ilk kadrı çək; düz şəkil yalnız bundan sonra gizlədilir */ basla(): Promise<void> }
+const nefes = () => new Promise((r) => setTimeout(r));
+async function stage(host: HTMLElement, cls: string, fov: number, maxDpr = 1.5): Promise<Stage> {
   const canvas = document.createElement('canvas'); canvas.className = cls; canvas.setAttribute('aria-hidden', 'true'); host.append(canvas);
   const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.1;
-  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(fov, 1, 0.5, 2000); scene.environment = environment(r);
-  let on = false, seen = true, last = 0, fn: (dt: number, t: number) => boolean = () => false;
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(fov, 1, 0.5, 2000); await nefes(); scene.environment = environment(r); await nefes();
+  let on = false, seen = true, hazir = false, last = 0, fn: (dt: number, t: number) => boolean = () => false;
   const loop = (now: number) => {
     if (!seen || document.hidden) { on = false; return; }
     const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
     const more = fn(dt, now / 1000); r.render(scene, cam);
     if (more) requestAnimationFrame(loop); else on = false;
   };
-  const wake = () => { if (on || !seen) return; on = true; last = performance.now(); requestAnimationFrame(loop); };
-  const size = () => { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; r.setPixelRatio(Math.min(devicePixelRatio, maxDpr)); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); wake(); };
+  const wake = () => { if (on || !seen || !hazir) return; on = true; last = performance.now(); requestAnimationFrame(loop); };
+  const size = () => { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; r.setPixelRatio(Math.min(devicePixelRatio, maxDpr)); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); if (hazir) r.render(scene, cam); /* ölçü dəyişəndə kətan boşalır */ wake(); };
   new ResizeObserver(size).observe(canvas); size();
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake(); }).observe(canvas);
   document.addEventListener('visibilitychange', wake);
-  return { r, cam, scene, canvas, step(f) { fn = f; }, wake };
+  return { r, cam, scene, canvas, step(f) { fn = f; }, wake, async basla() { await r.compileAsync(scene, cam).catch(() => {}); hazir = true; fn(0, performance.now() / 1000); r.render(scene, cam); wake(); } };
 }
 
 /* ---------- Möhür: SVG naxışından basma medalyon ---------- */
-export function mountSeal(host: HTMLElement) {
+export async function mountSeal(host: HTMLElement) {
   const svg = host.querySelector<SVGSVGElement>('svg.mohur'); if (!svg) return;
-  const st = stage(host, 'seal3d', 24), { scene, cam } = st;
+  const st = await stage(host, 'seal3d', 24), { scene, cam } = st;
   cam.position.z = 560;
   const g = new THREE.Group(); scene.add(g);
   const paths = [...svg.querySelectorAll<SVGPathElement>('path')];
@@ -48,11 +49,14 @@ export function mountSeal(host: HTMLElement) {
   const face = getComputedStyle(host).getPropertyValue('--sealbg').trim() || '#14306e';
   const disc = new THREE.Mesh(new THREE.CylinderGeometry(102, 98, 10, 96), new M({ color: css(face).c, roughness: 0.36, metalness: 0.15, envMapIntensity: 0.9 })); disc.rotation.x = Math.PI / 2; disc.position.z = -5.5; g.add(disc);
   const rim = new THREE.Mesh(new THREE.TorusGeometry(101, 3.2, 14, 128), new M({ color: '#dca640', metalness: 0.88, roughness: 0.28, envMapIntensity: 1.6 })); g.add(rim);
+  await nefes();
   // Kəmərlər: üçbucaq kəsikli çubuqlar, ulduzların üzərində hər biri öz hündürlüyündə
   const bar = new THREE.CylinderGeometry(1, 1, 1, 4, 1); bar.rotateY(Math.PI / 4); bar.rotateZ(-Math.PI / 2); // x boyunca
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), s = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 1);
   const parts: { o: THREE.Object3D; d: number }[] = [];
-  data.forEach((p, i) => {
+  let saat = performance.now();
+  for (const [i, p] of data.entries()) {
+    if (performance.now() - saat > 8) { await nefes(); saat = performance.now(); }
     const el = paths[i], cs = getComputedStyle(el), line = !!el.closest('.m-lines');
     if (line) {
       const w = parseFloat(cs.getPropertyValue('--w')) || 1, segs: [THREE.Vector2, THREE.Vector2][] = [];
@@ -66,7 +70,8 @@ export function mountSeal(host: HTMLElement) {
       geo.computeVertexNormals();
       const center = el.classList.contains('t2'), me = new THREE.Mesh(geo, mat(cs.fill, true)); if (center) me.scale.z = 1.7; g.add(me); parts.push({ o: me, d: 0.45 + (i % 24) * 0.018 });
     }
-  });
+  }
+  await nefes();
   scene.add(new THREE.HemisphereLight('#cfe0ff', '#4a3a28', 0.9));
   const sun = new THREE.DirectionalLight('#ffe2b0', 3.1); sun.position.set(-160, 190, 260); scene.add(sun);
   const base = parts.map((p) => p.o.position.z), still = reduce();
@@ -83,17 +88,18 @@ export function mountSeal(host: HTMLElement) {
     addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; tx = (e.clientX / innerWidth) * 2 - 1; ty = (e.clientY / innerHeight) * 2 - 1; st.wake(); }, { passive: true });
     addEventListener('scroll', () => { target(); st.wake(); }, { passive: true });
   }
+  await st.basla();
   // Keçid animasiyasının adı görünən kətana köçür
   const vt = svg.style.viewTransitionName; if (vt) { svg.style.viewTransitionName = 'none'; st.canvas.style.viewTransitionName = vt; }
-  st.wake(); host.classList.add('is-3d');
+  host.classList.add('is-3d');
 }
 
 /* ---------- Toxum, fidan, ağac: üç dibçək, hər biri öz mərhələsinə qədər böyüyür ---------- */
-export function mountGrow(sec: HTMLElement) {
+export async function mountGrow(sec: HTMLElement) {
   const old = sec.querySelector('svg.grow-art'); if (!old) return;
   const host = document.createElement('div'); host.className = 'grow3d'; old.before(host);
-  const st = stage(host, 'grow3d-c', 20, 1.4), { scene, cam, r } = st; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
-  const mats = tam(materials()), tile = belt(mats.kasiT, 24, 1);
+  const st = await stage(host, 'grow3d-c', 20, 1.4), { scene, cam, r } = st; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
+  const mats = await hisse(materials()), tile = belt(mats.kasiT, 24, 1);
   const defs = [{ k: 'toxum', g: 0.165, s: 2.2, seed: 4 }, { k: 'fidan', g: 0.36, s: 1.45, seed: 9 }, { k: 'agac', g: 1, s: 0.86, seed: 4 }];
   const soil = new THREE.MeshStandardMaterial({ color: '#5d3f28', roughness: 1 });
   const pots = defs.map((d, i) => {
@@ -130,5 +136,5 @@ export function mountGrow(sec: HTMLElement) {
   const col = (e: PointerEvent | MouseEvent) => { const b = host.getBoundingClientRect(); return clamp(Math.floor(((e.clientX - b.left) / b.width) * 3), 0, 2); };
   host.addEventListener('pointermove', (e) => { const b = host.getBoundingClientRect(); tr = ((e.clientX - b.left) / b.width) * 2 - 1; });
   host.addEventListener('click', (e) => sec.querySelector<HTMLButtonElement>(`[data-st="${defs[col(e)].k}"]`)?.click());
-  sec.classList.add('has-grow3d'); st.wake(); read();
+  await nefes(); await st.basla(); sec.classList.add('has-grow3d'); read();
 }

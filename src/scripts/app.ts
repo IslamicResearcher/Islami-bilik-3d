@@ -325,8 +325,8 @@ import './motion';
       try {
         const [{ can3d }, m] = await Promise.all([import('../three/kit'), import('../three/page')]);
         if (!can3d()) return;
-        if (seal) m.mountSeal(seal);
-        if (grow) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); m.mountGrow(grow); } }, { rootMargin: '200px' }).observe(grow);
+        if (seal) await m.mountSeal(seal);
+        if (grow) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); m.mountGrow(grow).catch((x) => console.warn('3D qat açılmadı', x)); } }, { rootMargin: '200px' }).observe(grow);
       } catch (e) { console.warn('3D qat açılmadı', e); }
     });
   }

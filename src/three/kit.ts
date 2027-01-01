@@ -11,10 +11,13 @@ export const PAL = {
 };
 export const col = (c: string) => new THREE.Color(c);
 
-/** WebGL2 var və istifadəçi 3D-ni söndürməyibsə */
+/** WebGL2 var, qrafik kart həqiqətən işləyir (prosessorla çəkilən 3D donur) və istifadəçi 3D-ni söndürməyib */
 export function can3d() {
   if (document.documentElement.dataset.scene === 'off') return false;
-  try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; }
+  try {
+    const g = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true }), i = g?.getExtension('WEBGL_debug_renderer_info');
+    return !!g && !/swiftshader|llvmpipe|basic render/i.test(i ? g.getParameter(i.UNMASKED_RENDERER_WEBGL) : ''); // eyni yoxlama: index.astro
+  } catch { return false; }
 }
 
 /** Hissə-hissə qurma: `yield` olan yerdə brauzer nəfəs alır. tam() dərhal axıra çatdırır, hisse() hər `ms`-dən bir fasilə verir */
