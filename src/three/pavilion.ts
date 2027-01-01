@@ -9,7 +9,7 @@ const H = 8.4, DW = 3.3, SP = 3.5, TOP = 5.7, Y0 = 1.2;
 
 export interface Gate { colour: string; ad: string }
 
-export function makePavilion(mats: Mats, gates: Gate[], mobile: boolean) {
+export function* makePavilion(mats: Mats, gates: Gate[], mobile: boolean) {
   const root = new THREE.Group();
   const body = new THREE.Group();
   const leaves: { l: THREE.Object3D; r: THREE.Object3D; i: number }[] = [];
@@ -22,6 +22,7 @@ export function makePavilion(mats: Mats, gates: Gate[], mobile: boolean) {
   const frame = (() => { return extrude(band(rect(new THREE.Shape(), -3, 0, 6, 7.85), rect(new THREE.Path(), -2.72, 0, 5.44, 7.54)), 0.52, 0.02); })();
   const leafG = [halfArch(DW, SP, TOP, 1), halfArch(DW, SP, TOP, -1)].map((s) => extrude(s, 0.16, 0.02, 12));
   const trimG = ([1, -1] as const).map((sd) => { const s = halfArch(DW, SP, TOP, sd, 0.2); s.holes.push(halfArch(DW, SP, TOP, sd, 0.29)); return extrude(s, 0.06, 0, 12); });
+  yield;
   const starG = extrude(khatamShape(0.42), 0.07, 0.015), starS = extrude(khatamShape(0.2), 0.06, 0.01);
   const knobG = new THREE.TorusGeometry(0.13, 0.03, 8, 22).toNonIndexed();
   const stepG = new THREE.BoxGeometry(DW + 1.6, 0.18, 0.5);
@@ -41,10 +42,12 @@ export function makePavilion(mats: Mats, gates: Gate[], mobile: boolean) {
     al.forEach((g) => { g.clearGroups(); }); faces(mergeGeometries(al)!, mats.qizil, [[0, 7.85, AP + 0.78]]);
     const st = extrude(khatamShape(0.13), 0.07, 0.012); faces(st, new THREE.MeshStandardMaterial({ color: '#c2243f', roughness: 0.3, metalness: 0.2, emissive: '#7a1020', emissiveIntensity: 0.5 }), [[r * 0.72, 7.85 + 0.58 + r, AP + 0.75]]); }
 
+  yield;
   /* Qapının içi: pillə-pillə daralan tağlı dəhliz, çıraq və işıqlı son. Yalnız qapı açılanda çəkilir */
   const inside = new THREE.Group(); inside.name = 'ic'; body.add(inside);
   const inM = ([[mats.kasiT, 1.5], [mats.kasi, 1.5]] as const).map(([m, k]) => { const c = m.clone(); c.emissive = col('#ffb866'); c.emissiveMap = c.map; c.emissiveIntensity = k; c.envMapIntensity = 0.3; return c; });
   const inG = new THREE.MeshStandardMaterial({ color: '#e0a93f', emissive: '#c8862a', emissiveIntensity: 0.7, metalness: 0.6, roughness: 0.4 }), inK: [THREE.MeshStandardMaterial, number][] = [[inM[0], 0.5], [inM[1], 0.62], [inG, 0.45]];
+  yield;
   [0, 1, 2, 3].forEach((q) => {
     const k = 1 - q * 0.13, k2 = 1 - (q + 1) * 0.13, z = AP - 1.1 - (q + 1) * 1.15;
     faces(extrude(band(archInto(new THREE.Shape(), DW * k + 0.02, SP * k, TOP * k + 0.02), archInto(new THREE.Path(), DW * k2, SP * k2, TOP * k2)), 1.15 * 0.5), inM[q % 2], [[0, 0, z]], undefined, inside);
@@ -58,8 +61,10 @@ export function makePavilion(mats: Mats, gates: Gate[], mobile: boolean) {
   const lmM = new THREE.MeshStandardMaterial({ color: '#6b4a1c', emissive: '#ffc268', emissiveIntensity: 1.8, side: THREE.DoubleSide }); faces(lm, lmM, [[0, 3.25, AP - 1.9]], undefined, inside); faces(wire, mats.qizil, [[0, 3.25, AP - 1.9]], undefined, inside);
   inside.traverse((o) => { o.castShadow = o.receiveShadow = false; }); inside.visible = false;
 
+  yield;
   /* Qapı tayları: menteşə kənarda, içəri açılır. Bəzəklər tək həndəsəyə yığılıb */
   const bez = ([0, 1] as const).map((k) => { const sd = k ? 1 : -1, mv = (g: THREE.BufferGeometry, x: number, y: number, z: number) => g.clone().translate(x, y, z); return mergeGeometries([mv(trimG[k], 0, 0, 0.16), mv(starG, (-sd * DW) / 4, 2.95, 0.17), mv(starS, (-sd * DW) / 4, 1.15, 0.17), mv(knobG, -sd * (DW / 2 - 0.36), 2.05, 0.22)].map((g) => { g.clearGroups(); return g; })); });
+  yield;
   const adG = new THREE.PlaneGeometry(2.5, 0.776);
   const pickG = new THREE.PlaneGeometry(6, 7.8), picks: THREE.Mesh[] = [];
   gates.forEach((_, i) => {
@@ -73,6 +78,7 @@ export function makePavilion(mats: Mats, gates: Gate[], mobile: boolean) {
   });
 
   const add = (g: THREE.BufferGeometry, m: THREE.Material, y: number) => { const o = new THREE.Mesh(g, m); o.position.y = y; o.castShadow = o.receiveShadow = true; body.add(o); return o; };
+  yield;
   // Künc sütunları
   const colG = new THREE.CylinderGeometry(0.34, 0.38, H, 18), capG = new THREE.SphereGeometry(0.46, 18, 12), RC = AP / Math.cos(Math.PI / 8);
   const cols = new THREE.InstancedMesh(colG, mats.sutun, 8), caps = new THREE.InstancedMesh(capG, mats.firuze, 8);
@@ -86,6 +92,7 @@ export function makePavilion(mats: Mats, gates: Gate[], mobile: boolean) {
   const nT = 8 * 14, teeth = new THREE.InstancedMesh(tooth, mats.sutun, nT);
   for (let i = 0; i < 8; i++) for (let j = 0; j < 14; j++) { const a = (i * Math.PI) / 4, u = ((j + 0.5) / 14 - 0.5) * W; Q.setFromAxisAngle(UP, a); V.set(u, H - 0.18, AP + 0.12).applyQuaternion(Q); teeth.setMatrixAt(i * 14 + j, M4.compose(V, Q, S)); }
   body.add(teeth);
+  yield;
   // Boyunluq: işıqlı kiçik tağ pəncərələr (şəbəkəsiz, çarpaz xətt olmasın)
   add(octa(6.9, 7.2, 0.6), mats.das, H + 1.4);
   add(new THREE.CylinderGeometry(6.35, 6.45, 2.5, 96, 1, true), belt(mats.kasi, 32, 2), H + 2.9);
@@ -99,6 +106,7 @@ export function makePavilion(mats: Mats, gates: Gate[], mobile: boolean) {
   const hoop = new THREE.Mesh(new THREE.TorusGeometry(6.32, 0.1, 10, 96), mats.qizil); hoop.rotation.x = Math.PI / 2; hoop.position.y = H + 4.46; body.add(hoop);
   const fin = finial(mats.qizil, 1.25); fin.name = 'elem'; fin.position.y = H + 12.45; body.add(fin);
 
+  yield;
   // Səkkizbucaqlı kürsü
   const plinth = new THREE.Group();
   const pl = (a: number, b: number, h: number, y: number, m: THREE.Material) => { const o = new THREE.Mesh(octa(a, b, h), m); o.position.y = y; o.receiveShadow = true; plinth.add(o); };
@@ -112,6 +120,7 @@ export function makePavilion(mats: Mats, gates: Gate[], mobile: boolean) {
   body.position.y = Y0;
 
   const real = new THREE.Group(); real.add(body, plinth); root.add(real);
+  yield;
   // Suda əks: binanın güzgü nüsxəsi (material və həndəsə ortaqdır)
   const mir = real.clone(true); mir.scale.y = -1; mir.traverse((o) => { o.castShadow = o.receiveShadow = false; }); root.add(mir);
   const mirLeaves: THREE.Object3D[][] = [];
@@ -128,9 +137,11 @@ export function makePavilion(mats: Mats, gates: Gate[], mobile: boolean) {
   const cyG = tac(mobile ? 80 : 150, (i, r) => { const h = 0.05 + (i / (mobile ? 80 : 150)) * 0.95, a = i * 2.4 + r() * 0.6, q = cyR(h) * (0.8 + r() * 0.18), d = D3(Math.cos(a), 0.55 + h * 0.6, Math.sin(a)).normalize(); return { p: D3(Math.cos(a) * q, h * 7.8, Math.sin(a) * q), d: D3(d.x * 0.35, 1.2, d.z * 0.35).normalize().lerp(d, 0.5).normalize(), s: 1.5 - h * 0.6, l: 0.62 + h * 0.3 + r() * 0.25 }; },
     new THREE.LatheGeometry([0, 0.06, 0.14, 0.35, 0.6, 0.82, 1].map((h) => new THREE.Vector2(Math.max(0.01, cyR(h) * 0.72), h * 7.7)), 8), () => 0.42, 3);
   const cyp = new THREE.InstancedMesh(cyG, yarpaqMat('serv'), nC);
+  yield;
   // Çiçəkli ağac: üç topadan ibarət tac, nazik gövdə
   const top = [[0, 0.1, 0, 1], [0.72, -0.18, 0.3, 0.72], [-0.6, -0.1, -0.42, 0.78], [-0.1, 0.62, 0.2, 0.62]], blob = (k: number) => { const g = mergeGeometries(top.map(([x, y, z, r]) => new THREE.IcosahedronGeometry(r * k, 1).translate(x, y, z)))!; return g; };
   const blG = tac(mobile ? 90 : 170, (_, r) => { const t = top[Math.floor(r() * 4)], d = D3(r() - 0.5, r() * 0.95 - 0.3, r() - 0.5).normalize(), p = D3(t[0], t[1], t[2]).addScaledVector(d, t[3] * 0.94); return { p, d: p.clone().add(D3(0, 0.35, 0)).normalize(), s: 0.66 + r() * 0.24, l: 0.62 + Math.max(0, p.y + 0.5) * 0.36 + r() * 0.16 }; }, blob(0.8), (y) => 0.42 + Math.max(0, y + 0.6) * 0.2, 7);
+  yield;
   const nB = mobile ? 80 : 170, blM = yarpaqMat('cicek'), bl = new THREE.InstancedMesh(blG, blM, nB), tk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.09, 0.17, 1.9, 7), new THREE.MeshStandardMaterial({ color: '#6b4c36', roughness: 1 }), nB);
   const c1 = col('#2c6b4c'), c2 = col('#5d9555'), c3 = [col('#ffb9b6'), col('#ffe3da'), col('#7fae58'), col('#5a9a5a')];
   // Kameranın gəldiyi yol (ön tərəf) açıqdır; telefonda kamera 42 radiusda dolanır, ağaclar ondan kənarda qalır
@@ -138,6 +149,7 @@ export function makePavilion(mats: Mats, gates: Gate[], mobile: boolean) {
   for (let i = 0; i < nC; i++) { const [a, r] = spot(), k = 0.75 + rnd() * 0.75; V.set(Math.sin(a) * r, 0.3, Math.cos(a) * r); Q.setFromAxisAngle(UP, rnd() * 6); cyp.setMatrixAt(i, M4.compose(V, Q, S.set(k, k * (0.95 + rnd() * 0.4), k))); cyp.setColorAt(i, c1.clone().lerp(c2, rnd())); }
   for (let i = 0; i < nB; i++) { const [a, r] = spot(), k = 1.15 + rnd() * 1.1; Q.setFromAxisAngle(UP, rnd() * 6); V.set(Math.sin(a) * r, 0.3 + k * 0.8, Math.cos(a) * r); tk.setMatrixAt(i, M4.compose(V, Q, S.set(k, k, k))); V.y = 0.3 + k * 2.15; bl.setMatrixAt(i, M4.compose(V, Q, S.set(k * 1.05, k, k * 1.05))); bl.setColorAt(i, c3[Math.floor(rnd() * 4)]); }
   root.add(cyp, bl, tk); S.set(1, 1, 1);
+  yield;
   // Küləyin apardığı ləçəklər: suyun və körpünün üstündən keçir
   const nP = mobile ? 70 : 160, pp = new Float32Array(nP * 3), ps = new Float32Array(nP); for (let i = 0; i < nP; i++) { pp.set([(rnd() - 0.5) * 70, rnd() * 14, (rnd() - 0.5) * 70], i * 3); ps[i] = rnd(); }
   const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pp, 3)); pg.setAttribute('s', new THREE.BufferAttribute(ps, 1));

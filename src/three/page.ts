@@ -2,7 +2,7 @@
 // Çəkiliş yalnız nəsə dəyişəndə işləyir; səhifə sakit olanda heç bir kadr çəkilmir.
 import * as THREE from 'three';
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
-import { belt, clamp, damp, environment, lerp, materials, octa, smooth } from './kit';
+import { belt, clamp, damp, environment, lerp, materials, octa, smooth, tam } from './kit';
 import { makeTree } from './tree';
 
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -93,7 +93,7 @@ export function mountGrow(sec: HTMLElement) {
   const old = sec.querySelector('svg.grow-art'); if (!old) return;
   const host = document.createElement('div'); host.className = 'grow3d'; old.before(host);
   const st = stage(host, 'grow3d-c', 20, 1.4), { scene, cam, r } = st; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
-  const mats = materials(), tile = belt(mats.kasiT, 24, 1);
+  const mats = tam(materials()), tile = belt(mats.kasiT, 24, 1);
   const defs = [{ k: 'toxum', g: 0.165, s: 2.2, seed: 4 }, { k: 'fidan', g: 0.36, s: 1.45, seed: 9 }, { k: 'agac', g: 1, s: 0.86, seed: 4 }];
   const soil = new THREE.MeshStandardMaterial({ color: '#5d3f28', roughness: 1 });
   const pots = defs.map((d, i) => {

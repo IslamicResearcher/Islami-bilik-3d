@@ -1,6 +1,6 @@
 // Səma: sübhdən gecəyə və yenidən günəşin doğmasına qədər. Aypara, ulduzlar, su və uzaq təpələr.
 import * as THREE from 'three';
-import { clamp, col, crescentShape, extrude, halo, lerp, mulberry } from './kit';
+import { KUY, clamp, col, crescentShape, extrude, halo, lerp, mulberry } from './kit';
 
 interface Key { top: string; mid: string; hor: string; sun: string; si: number; hi: number; dir: [number, number, number]; st: number; env: number; moon: number; deep: string }
 // 0 sübh, 1 səhər, 2 günorta, 3 axşamüstü, 4 gecə, 5 günəş doğur
@@ -14,13 +14,13 @@ const KEYS: Key[] = [
 ];
 
 export function makeSky(scene: THREE.Scene, mobile: boolean) {
-  const U = { uTop: { value: col('#000') }, uMid: { value: col('#000') }, uHor: { value: col('#000') }, uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSun: { value: col('#fff') }, uSunK: { value: 1 }, uT: { value: 0 }, uCl: { value: 0.6 } };
+  const U = { uTop: { value: col('#000') }, uMid: { value: col('#000') }, uHor: { value: col('#000') }, uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSun: { value: col('#fff') }, uSunK: { value: 1 }, uT: { value: 0 }, uCl: { value: 0.6 }, tK: { value: KUY() } };
   const dome = new THREE.Mesh(new THREE.SphereGeometry(700, 40, 24), new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, fog: false, uniforms: U, defines: { OKT: mobile ? 3 : 4 },
+    side: THREE.BackSide, depthWrite: false, fog: false, uniforms: U, defines: { OKT: mobile ? 4 : 5 },
     vertexShader: 'varying vec3 d; void main(){ d = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
-    fragmentShader: `varying vec3 d; uniform vec3 uTop,uMid,uHor,uSun,uSunDir; uniform float uSunK,uT,uCl;
+    fragmentShader: `varying vec3 d; uniform vec3 uTop,uMid,uHor,uSun,uSunDir; uniform float uSunK,uT,uCl; uniform sampler2D tK;
       float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
-      float nz(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
+      float nz(vec2 p){ return texture2D(tK,p*.03125).r; }
       float fbm(vec2 p){ float a=.5,s=0.; for(int i=0;i<OKT;i++){ s+=a*nz(p); p=mat2(1.6,1.2,-1.2,1.6)*p; a*=.5; } return s; }
       void main(){ vec3 n=normalize(d); float y=max(n.y,0.);
         vec3 c=mix(uHor,uMid,smoothstep(0.,.24,y)); c=mix(c,uTop,smoothstep(.12,.72,y));
@@ -92,9 +92,12 @@ export function makeWater(sky: Sky, geo: THREE.BufferGeometry) {
     transparent: true, uniforms: u,
     vertexShader: 'varying vec3 w; void main(){ vec4 p=modelMatrix*vec4(position,1.); w=p.xyz; gl_Position=projectionMatrix*viewMatrix*p; }',
     fragmentShader: `varying vec3 w; uniform float t,fogN,fogF; uniform vec3 deep,hor,mid,sunDir,sun;
-      float wv(vec2 p){ p+=.9*vec2(sin(p.y*.37+t*.21),sin(p.x*.31-t*.17)); return sin(p.x*1.3+t*.8)+sin(p.y*1.7-t*.6)+sin((p.x+p.y)*.9+t*.5)+sin((p.x*.6-p.y)*2.3+t*1.1)*.6+sin((p.x*.9+p.y*.5)*5.1-t*1.7)*.22+sin((p.y*.8-p.x*.7)*7.3+t*2.1)*.14; }
-      void main(){ vec3 v=normalize(cameraPosition-w); float dist=length(cameraPosition-w); float e=.05;
-        float a=wv(w.xz); vec2 g=vec2(wv(w.xz+vec2(e,0.))-a, wv(w.xz+vec2(0.,e))-a)/e; float fade=1./(1.+dist*.035);
+      // Ləpənin mailliyi birbaşa törəmədən: dalğanı üç dəfə hesablamağa ehtiyac yoxdur
+      vec2 mail(vec2 p){ vec2 a=vec2(p.y*.37+t*.21,p.x*.31-t*.17),c=cos(a)*vec2(.333,.279); p+=.9*sin(a);
+        float k3=cos((p.x+p.y)*.9+t*.5)*.9,k4=cos((p.x*.6-p.y)*2.3+t*1.1)*1.38,k5=cos((p.x*.9+p.y*.5)*5.1-t*1.7)*1.122,k6=cos((p.y*.8-p.x*.7)*7.3+t*2.1)*1.022;
+        vec2 g=vec2(cos(p.x*1.3+t*.8)*1.3+k3+k4*.6+k5*.9-k6*.7,cos(p.y*1.7-t*.6)*1.7+k3-k4+k5*.5+k6*.8); return g+g.yx*c.yx; }
+      void main(){ vec3 v=normalize(cameraPosition-w); float dist=length(cameraPosition-w);
+        vec2 g=mail(w.xz); float fade=1./(1.+dist*.035);
         vec3 n=normalize(vec3(-g.x*.045*fade,1.,-g.y*.045*fade));
         float f=pow(1.-max(dot(n,v),0.),3.);
         vec3 c=mix(deep,mix(mid,hor,.4),clamp(f*.92,0.,1.));

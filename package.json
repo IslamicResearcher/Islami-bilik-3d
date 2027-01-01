@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build && pagefind --site dist",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "tipler": "astro check --minimumFailingSeverity error",
+    "yoxla": "node scripts/yoxla.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "7.3.10",
@@ -24,6 +26,8 @@
     "unist-util-visit": "5.2.0"
   },
   "devDependencies": {
-    "pagefind": "1.6.0"
+    "@astrojs/check": "^0.9.12",
+    "pagefind": "1.6.0",
+    "typescript": "^6.0.3"
   }
 }

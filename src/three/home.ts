@@ -1,7 +1,7 @@
 // Ana səhifənin 3D səyahəti. Sürüşmə kameranı bina ətrafında, içəridə, tağların arasında və bağda gəzdirir.
 // Mətnlər həmişə adi HTML-dir: 3D işləməsə də (köhnə cihaz, "az hərəkət", ayardan söndürmə) səhifə tam oxunur.
 import * as THREE from 'three';
-import { SETH, clamp, damp, environment, lerp, materials, smooth } from './kit';
+import { SETH, clamp, damp, environment, hisse, lerp, materials, smooth, tam, type Son } from './kit';
 import { hills, makeSky, makeWater } from './sky';
 import { AP, makePavilion } from './pavilion';
 import { makeHall, type Volume } from './hall';
@@ -20,8 +20,9 @@ export async function mountHome(canvas: HTMLCanvasElement, still: boolean) {
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   renderer.debug.checkShaderErrors = !!import.meta.env.DEV; // yoxlama brauzeri şeyderi gözləməyə məcbur edir
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(42, 1, 0.1, 900);
-  scene.environment = environment(renderer);
-  const sky = makeSky(scene, mobile), mats = materials();
+  const nefes = () => new Promise((r) => setTimeout(r)); await nefes();
+  scene.environment = environment(renderer); await nefes();
+  const sky = makeSky(scene, mobile), mats = await hisse(materials());
   Object.assign(sky.sun.shadow.camera, { left: -26, right: 26, top: 30, bottom: -20, near: 5, far: 130 });
   sky.sun.castShadow = true; sky.sun.shadow.mapSize.setScalar(mobile ? 1024 : 2048); sky.sun.shadow.bias = -0.0006; sky.sun.shadow.normalBias = 0.05;
 
@@ -31,25 +32,27 @@ export async function mountHome(canvas: HTMLCanvasElement, still: boolean) {
   const v3 = (n: string) => { let x = css.getPropertyValue(n).trim(); const m = x.match(/^var\((--[\w-]+)\)$/); if (m) x = css.getPropertyValue(m[1]).trim(); return x || '#1b3f8f'; };
   const vols: Volume[] = volEls.map((e) => ({ seed: e.dataset.seed!, basliq: e.dataset.basliq!, bg: v3(`--cild-${e.dataset.tema}-bg`), ink: v3(`--cild-${e.dataset.tema}-ink`), acc: v3(`--cild-${e.dataset.tema}-acc`) }));
 
-  const cole = new THREE.Group(), pav = makePavilion(mats, gateEls.map((e) => ({ colour: v3(`--k-${e.dataset.gate}`), ad: e.querySelector('.g-ad')!.textContent! })), mobile);
+  const cole = new THREE.Group(), pav = await hisse(makePavilion(mats, gateEls.map((e) => ({ colour: v3(`--k-${e.dataset.gate}`), ad: e.querySelector('.g-ad')!.textContent! })), mobile));
   const hl = hills(), water = makeWater(sky, new THREE.RingGeometry(11, 38.6, 96, 1)); water.mesh.position.y = 0.02; cole.add(pav.root, water.mesh);
   scene.add(cole, hl);
   // Qalan aləmlər ilk kadrdan sonra qurulur ki, səhifə tez açılsın
-  let hall!: ReturnType<typeof makeHall>, way!: ReturnType<typeof makeColonnade>, tree!: ReturnType<typeof makeTree>;
+  let hall!: Son<typeof makeHall>, way!: ReturnType<typeof makeColonnade>, tree!: ReturnType<typeof makeTree>;
   const salon = new THREE.Group(), yol = new THREE.Group(), bag = new THREE.Group(); scene.add(salon, yol, bag); salon.visible = yol.visible = bag.visible = false;
   const wide = makeWater(sky, new THREE.CircleGeometry(215, 64)); wide.mesh.position.y = 0.02;
-  const steps = [
-    () => { hall = makeHall(mats, vols, mobile); salon.add(hall.root); },
-    () => { way = makeColonnade(mats, yearEls.map((e) => e.dataset.ev!), mobile); yol.add(way.root); },
-    () => {
-      tree = makeTree(4, mobile ? 0.8 : 1.25); const isle = new THREE.Group(), md = makeMound(mats.das, 2.6); md.position.y = 0.42; tree.root.position.y = 0.88; tree.root.scale.setScalar(1.35);
+  const steps: Generator<unknown, void>[] = [
+    (function* () { hall = yield* makeHall(mats, vols, mobile); salon.add(hall.root); })(),
+    (function* () { way = makeColonnade(mats, yearEls.map((e) => e.dataset.ev!), mobile); yield; yol.add(way.root); })(),
+    (function* () {
+      tree = makeTree(4, mobile ? 0.8 : 1.25); yield; const isle = new THREE.Group(), md = makeMound(mats.das, 2.6); md.position.y = 0.42; tree.root.position.y = 0.88; tree.root.scale.setScalar(1.35);
       const base = new THREE.Mesh(new THREE.CylinderGeometry(3, 3.2, 0.7, 64), mats.das); base.position.y = 0.02; base.receiveShadow = true; isle.add(base, md, tree.root); bag.add(isle);
       const mir = new THREE.Group(); mir.scale.y = -1; mir.add(base.clone(), md.clone()); const tm = tree.root.clone(false) as THREE.Group; tree.root.children.forEach((c) => { const k = c.clone(); if ((c as THREE.InstancedMesh).isInstancedMesh) { (k as THREE.InstancedMesh).instanceMatrix = (c as THREE.InstancedMesh).instanceMatrix; } k.castShadow = false; tm.add(k); }); mir.add(tm); mir.traverse((o) => { o.castShadow = o.receiveShadow = false; }); bag.add(mir);
-    },
+    })(),
   ];
-  const ready = () => !steps.length, qur = () => steps.shift()?.();
+  const ready = () => !steps.length, qur = () => { const g = steps[0]; if (g) { tam(g); steps.shift(); } };
   /** Aləmi görünməzdən əvvəl hazırla: şeyderlər arxa planda yığılır, toxumalar və həndəsə hissə-hissə yüklənir. Yoxsa ilk girişdə kadr donur */
   const kadr = () => new Promise<void>((r) => requestAnimationFrame(() => setTimeout(r)));
+  /** Qrupdakı bütün toxumalar; `ms` verilsə, çəkilən obyektləri də ora yığır */
+  const toxumalar = (g: THREE.Object3D, ms?: THREE.Object3D[]) => { const tx = new Set<THREE.Texture>(); g.traverse((o) => { const m = (o as THREE.Mesh).material; if (!m) return; if (ms && o.visible) ms.push(o); [m].flat().forEach((x) => Object.values(x).forEach((v) => { if ((v as THREE.Texture)?.isTexture) tx.add(v as THREE.Texture); })); }); return tx; };
   /** Kiçik işlər növbəsi: hər kadrda biri, adi çəkilişdən bir an əvvəl */
   const isler: (() => void)[] = [];
   const isit = async (g: THREE.Group, w: World) => {
@@ -60,8 +63,7 @@ export async function mountHome(canvas: HTMLCanvasElement, still: boolean) {
     if (su && world !== 'yol' && world !== 'bag') g.add(su);
     const p = kimi(() => { scene.remove(g); g.visible = true; try { return renderer.compileAsync(g, cam, scene); } finally { g.visible = false; scene.add(g); } });
     await Promise.race([p, new Promise((r) => setTimeout(r, 6000))]);
-    const tx = new Set<THREE.Texture>(), ms: THREE.Object3D[] = [];
-    g.traverse((o) => { const m = (o as THREE.Mesh).material; if (!m) return; if (o.visible) ms.push(o); [m].flat().forEach((x) => Object.values(x).forEach((v) => { if ((v as THREE.Texture)?.isTexture) tx.add(v as THREE.Texture); })); });
+    const ms: THREE.Object3D[] = [], tx = toxumalar(g, ms);
     for (const t of tx) isler.push(() => { if (world !== w) renderer.initTexture(t); });
     for (let i = 0; i < ms.length; i += 10) isler.push(() => {
       if (world === w) return;
@@ -74,12 +76,14 @@ export async function mountHome(canvas: HTMLCanvasElement, still: boolean) {
     });
     await new Promise<void>((r) => isler.push(r));
   };
+  /** Növbəti aləmi kadrların arasında qur. İstifadəçi ora tez çatsa, qur() qalanını dərhal bitirir */
+  const qurYavas = async () => { const g = steps[0]; if (!g) return; for (;;) { const t = performance.now(); let d = false; do d = !!g.next().done; while (!d && performance.now() - t < 4); if (steps[0] !== g) return; if (d) { steps.shift(); return; } await kadr(); } };
   let isinir = false;
-  const hazirla = async () => { isinir = true; try { for (const [g, w] of [[salon, 'salon'], [yol, 'yol'], [bag, 'bag']] as const) { await kadr(); if (!g.children.length) qur(); await kadr(); await isit(g, w); } } catch (e) { console.warn('Hazırlıq alınmadı', e); } finally { isinir = false; } };
+  const hazirla = async () => { isinir = true; try { for (const [g, w] of [[salon, 'salon'], [yol, 'yol'], [bag, 'bag']] as const) { await kadr(); if (!g.children.length) await qurYavas(); await kadr(); await isit(g, w); } } catch (e) { console.warn('Hazırlıq alınmadı', e); } finally { isinir = false; } };
 
   /* ---------- Bölmələr və gediş ---------- */
   const secs = [...document.querySelectorAll<HTMLElement>('[data-stage]')], names = secs.map((s) => s.dataset.stage as Stage);
-  let marks: { s: number; e: number }[] = [], vw = 1, vh = 1, dpr = Math.min(devicePixelRatio || 1, mobile ? 1.3 : 1.25);
+  let marks: { s: number; e: number }[] = [], vw = 1, vh = 1, dprMax = Math.min(devicePixelRatio || 1, mobile ? 1.7 : 1.75), dpr = Math.min(dprMax, 1.3);
   const measure = () => { const y = scrollY; marks = secs.map((s) => { const r = s.getBoundingClientRect(), a = r.top + y; return { s: a, e: Math.max(a, a + r.height - vh) }; }); };
   const resize = () => { vw = canvas.clientWidth; vh = canvas.clientHeight; cam.aspect = vw / vh; renderer.setPixelRatio(dpr); renderer.setSize(vw, vh, false); measure(); shadow = true; dirty = true; };
   /** Mövqe: cüt ədədlər bölmənin içi, tək ədədlər iki bölmənin arası */
@@ -222,22 +226,29 @@ export async function mountHome(canvas: HTMLCanvasElement, still: boolean) {
   }
   j = journey();
   // Çöl səhnəsinin şeyderləri yığılana qədər səhifə sərbəst qalır, səhnə sonra açılır
+  await hisse((function* () { for (const t of toxumalar(cole)) { renderer.initTexture(t); yield; } })());
   await Promise.race([renderer.compileAsync(scene, cam).catch(() => {}), new Promise((r) => setTimeout(r, 6000))]);
   let prev = performance.now(), run = true, raf = 0, ara = 10, evvel = 0, bos2 = 0, agir = false, canliT = 0; const olcu: number[] = [];
-  /** Cihaz çatdırmırsa, çözünürlük pillə-pillə düşür; kömək etmirsə, titrək 45 əvəzinə sabit 30 kadr */
+  /**
+   * Keyfiyyət cihaza görə seçilir. Kadrlar vaxtında çatırsa, çözünürlük bir pillə qalxır (dəyişmə yalnız səhnə sakit olanda baş verir ki, gözə dəyməsin).
+   * Çatmırsa, dərhal bir pillə düşür və bir daha o həddə qayıtmır. Düşmək kömək etmirsə, titrək 45 əvəzinə sabit 30 kadr.
+   */
+  let yaxsi = 0, qalxacaq = false;
+  const pille = (d: number) => { dpr = d; renderer.setPixelRatio(d); renderer.setSize(vw, vh, false); olcu.length = 0; };
   const uygunlas = (raw: number) => {
     if (isinir || raw > 1.5 || ara > 10) { olcu.length = 0; return; }
-    if (olcu.push(raw) < (raw > 0.1 ? 8 : 24)) return; const m = olcu.sort((a, b) => a - b)[olcu.length >> 1]; olcu.length = 0;
-    if (m < 0.021) { evvel = 0; return; }
+    if (olcu.push(raw) < (raw > 0.1 ? 8 : 24)) return; const q = olcu.sort((a, b) => a - b), m = q[q.length >> 1], p90 = q[Math.floor(q.length * 0.9)]; olcu.length = 0;
+    if (m < 0.021) { evvel = 0; yaxsi = p90 < 0.022 ? yaxsi + 1 : 0; if (yaxsi > 2 && dpr < dprMax - 0.01) { qalxacaq = true; yaxsi = 0; } return; }
+    yaxsi = 0; qalxacaq = false; dprMax = Math.max(0.75, Math.min(dprMax, dpr * 0.9));
     bos2 = evvel && m > evvel * 0.92 ? bos2 + 1 : 0; evvel = m;
     if (bos2 > 1 || dpr <= 0.75) { ara = 30; agir = m > 0.09; return; } // çox ağırdırsa, səhnə yalnız sürüşəndə çəkilir
-    dpr = Math.max(0.75, dpr * 0.82); renderer.setPixelRatio(dpr); renderer.setSize(vw, vh, false);
+    pille(Math.max(0.75, dpr * 0.82));
   };
   const loop = (now: number) => {
     raf = requestAnimationFrame(loop);
     const jt = journey(), rest = Math.abs(jt - j) < 0.0006 && Math.abs(tx - px) + Math.abs(ty - py) < 0.01 && Math.abs(drag) + Math.abs(dragT) < 0.002;
     const sakit = rest && !dirty; if (!sakit) canliT = now; if (sakit && agir && !isler.length && now - canliT > 1500) { prev = now; return; } if (now - prev < (sakit ? 30 : ara)) return; dirty = false; // sakit halda 30 kadr: batareyaya qənaət; 120 Hz ekranda 60
-    const raw = (now - prev) / 1000, dt = Math.min(0.05, raw); prev = now; if (sakit) olcu.length = 0; else uygunlas(raw);
+    const raw = (now - prev) / 1000, dt = Math.min(0.05, raw); prev = now; if (!sakit) uygunlas(raw); else { olcu.length = 0; if (qalxacaq) { qalxacaq = false; pille(Math.min(dprMax, dpr * 1.16)); } }
     // Uzaq sıçrayış (bölmə keçidi, geri düyməsi): bütün yolu uçmaq əvəzinə yaxına keç
     if (Math.abs(jt - j) > 2.2) j = jt - Math.sign(jt - j) * 0.35;
     j = rest ? jt : damp(j, jt, 7, dt);

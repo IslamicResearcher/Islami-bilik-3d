@@ -89,7 +89,8 @@ const gates = movzular;
           </div>
         </div>
       </div>
-      <div class="ticker" aria-label="Lüğətdən terminlər">
+      <div class="ticker" role="group" aria-label="Lüğətdən terminlər">
+        <a class="skip" href="#bugun">Terminlər lentini keç</a>
         <div class="ticker-track">
           {[0, 1].map((r) => ticker.map((x) => (
             <a href={url('lugat/')} class="tk" tabindex={r ? -1 : undefined} aria-hidden={r ? 'true' : undefined}>
@@ -101,7 +102,7 @@ const gates = movzular;
     </section>
 
     <!-- 2. Bu gün -->
-    <section class="today-sec" data-stage="bugun" aria-label="Bu gün">
+    <section class="today-sec" data-stage="bugun" id="bugun" tabindex="-1" aria-label="Bu gün">
       <div class="wrap today">
         <article class="pane p-vird" data-vird={JSON.stringify(vird)}>
           <p class="pane-label"><Icon name="clock" size={16} />Günün virdi</p>
@@ -332,7 +333,9 @@ const gates = movzular;
   kbd { font: inherit; font-size: 0.78rem; padding: 0.05rem 0.5rem; border: 1px solid var(--line); border-radius: 4px; }
   .hero-cta { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 0.9rem; }
   .btn-ghost { color: var(--ink); border-color: rgba(255, 246, 227, 0.55); background: rgba(8, 17, 48, 0.4); }
-  .ticker { overflow: hidden; border-top: 1px solid var(--line); background: rgba(8, 17, 48, 0.5); }
+  .today-sec:focus { outline: none; }
+  .ticker .skip:focus { left: 0.5rem; top: 0.3rem; }
+  .ticker { position: relative; overflow: hidden; border-top: 1px solid var(--line); background: rgba(8, 17, 48, 0.5); }
   .ticker-track { display: flex; width: max-content; animation: tick 190s linear infinite; }
   .ticker:hover .ticker-track, .ticker:focus-within .ticker-track { animation-play-state: paused; }
   @keyframes tick { to { transform: translateX(-50%); } }

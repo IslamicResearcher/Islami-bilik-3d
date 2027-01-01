@@ -39,7 +39,20 @@ Hazır şablonlar: `docs/sablonlar/`. Ətraflı təlimat: `docs/yazi-telimati.md
 npm install
 npm run dev      # http://localhost:4321/Islami-bilik-3d/
 npm run build    # dist/ qovluğu + axtarış indeksi
+npm run tipler   # kodda tip xətaları
+npm run yoxla    # hazır saytın yoxlanması (build-dən sonra)
 ```
+
+## Yayımdan əvvəl avtomatik yoxlama
+
+Hər push-da GitHub Actions `tipler`, `build` və `yoxla` addımlarını işlədir. Biri keçməsə, yayım dayanır və saytın əvvəlki sağlam versiyası yerində qalır.
+
+`scripts/yoxla.mjs` bütün səhifələrdə bunlara baxır: qırıq link və lövbər, başlıq, təsvir, canonical, şəkil mətni, tək `h1`, schema.org, səhvən düşmüş açar və ya e-poçt ünvanı, fayl ölçüləri.
+
+## Təhlükəsizlik və oflayn rejim
+
+- `plugins/csp.mjs` hər səhifəyə Content-Security-Policy yazır: brauzer yalnız saytın öz skriptlərini işlədir. Kənar xidmət qoşulanda ünvanı `qayda()` funksiyasına əlavə olunmalıdır.
+- `public/sw.js` açılmış səhifələri oflayn saxlayır. Keşin məntiqi dəyişəndə `VERSION` artırılır.
 
 ## Axtarış, paylaşım və qaydalar
 

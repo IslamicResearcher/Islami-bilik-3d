@@ -239,7 +239,7 @@ blockquote::before { content: ''; position: absolute; left: -7px; top: 0.35em; w
 .chip:hover { border-color: var(--accent); }
 .chip:active { transform: scale(0.97); }
 .chip[aria-pressed='true'], .chip[aria-selected='true'], .chip.is-active { background: var(--ink); border-color: var(--ink); color: var(--bg); }
-.tag { display: inline-flex; align-items: center; gap: 0.35em; font-size: 0.8em; font-weight: 500; padding: 0.2em 0.75em; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
+.tag { display: inline-flex; align-items: center; gap: 0.35em; font-size: max(0.8em, 0.8rem); font-weight: 500; padding: 0.2em 0.75em; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
 .eyebrow { display: inline-flex; align-items: center; gap: 0.55rem; font-size: 0.95rem; font-weight: 450; color: var(--accent-2); margin: 0 0 0.8rem; }
 .eyebrow::before { content: ''; width: 16px; height: 16px; flex: none; background: currentColor; -webkit-mask: var(--hilal) center / contain no-repeat; mask: var(--hilal) center / contain no-repeat; }
 

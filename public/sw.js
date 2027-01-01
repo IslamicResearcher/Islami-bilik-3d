@@ -1,5 +1,6 @@
 // İslami bilik: oflayn oxu.
-// Səhifələr: əvvəl şəbəkə (4 saniyə gözləyir), olmasa yaddaş, o da olmasa "Bağlantı yoxdur" səhifəsi.
+// Səhifələr: əvvəl şəbəkə. 4 saniyəyə cavab gəlməsə yaddaşdakı nüsxə açılır; nüsxə yoxdursa, yavaş şəbəkə axıra qədər gözlənilir.
+// Bağlantı həqiqətən yoxdursa: yaddaş, o da olmasa "Bağlantı yoxdur" səhifəsi.
 // Şriftlər və /_astro/ faylları adında hash olduğu üçün dəyişmir: birbaşa yaddaşdan verilir.
 // Qalan fayllar: yaddaşdan dərhal verilir, arxada yenilənir.
 const VERSION = 'v1';
@@ -9,6 +10,7 @@ const BASE = new URL(self.registration.scope).pathname;
 const OFFLINE = `${BASE}oflayn/`;
 const CORE = [BASE, OFFLINE, `${BASE}manifest.webmanifest`, `${BASE}favicon.svg`];
 const MAX_PAGES = 80;
+const MAX_ASSETS = 160; // hər yayımdan sonra köhnə fayllar yığılıb qalmasın
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(PAGES).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -29,23 +31,24 @@ async function trim(name, max) {
 
 function timeout(ms) { return new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms)); }
 
-async function page(req) {
+async function page(req, event) {
   const c = await caches.open(PAGES);
+  const copy = () => c.match(req, { ignoreSearch: true });
+  const net = fetch(req);
+  event.waitUntil(net.then((res) => res.ok && c.put(req, res.clone()).then(() => trim(PAGES, MAX_PAGES))).catch(() => {}));
   try {
-    const res = await Promise.race([fetch(req), timeout(4000)]);
-    if (res.ok) { c.put(req, res.clone()); trim(PAGES, MAX_PAGES); }
-    return res;
+    return await Promise.race([net, timeout(4000)]);
   } catch {
-    return (await c.match(req, { ignoreSearch: true })) || (await c.match(OFFLINE)) || Response.error();
+    return (await copy()) || (await net.catch(() => c.match(OFFLINE))) || Response.error();
   }
 }
 
-async function immutable(req) {
+async function immutable(req, event) {
   const c = await caches.open(ASSETS);
   const hit = await c.match(req);
   if (hit) return hit;
   const res = await fetch(req);
-  if (res.ok) c.put(req, res.clone());
+  if (res.ok) event.waitUntil(c.put(req, res.clone()).then(() => trim(ASSETS, MAX_ASSETS)));
   return res;
 }
 
@@ -62,7 +65,7 @@ self.addEventListener('fetch', (e) => {
   const u = new URL(req.url);
   if (req.method !== 'GET' || u.origin !== location.origin || !u.pathname.startsWith(BASE)) return;
   const isPage = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
-  if (isPage) e.respondWith(page(req));
-  else if (u.pathname.includes('/_astro/') || /\.(woff2?|ttf)$/.test(u.pathname)) e.respondWith(immutable(req));
+  if (isPage) e.respondWith(page(req, e));
+  else if (u.pathname.includes('/_astro/') || /\.(woff2?|ttf)$/.test(u.pathname)) e.respondWith(immutable(req, e));
   else e.respondWith(stale(req, e));
 });

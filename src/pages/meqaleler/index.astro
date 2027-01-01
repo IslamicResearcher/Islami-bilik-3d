@@ -12,7 +12,10 @@ const novler = (Object.keys(MUELLIF_NOV) as (keyof typeof MUELLIF_NOV)[]).filter
   <PageHead title="Məqalələr">Portal müəllifinin, İslam mütəfəkkirlərinin və tədqiqatçılarının yazıları. Hər məqalədə müəllifin adı və istifadə olunan mənbələr göstərilir.</PageHead>
   <section class="wrap">
     {list.length === 0 ? (
-      <p class="empty">Hələ məqalə dərc olunmayıb. İlk yazılar tezliklə burada olacaq.</p>
+      <div class="empty">
+        <p>Hələ məqalə dərc olunmayıb. İlk yazılar tezliklə burada olacaq.</p>
+        <p class="empty-go"><a class="btn" href={url('silsileler/')}>Silsilələri oxu</a><a class="btn btn-ghost" href={url('qeydler/')}>Düşüncə dəftəri</a></p>
+      </div>
     ) : (
       <>
         {novler.length > 1 && (
@@ -51,5 +54,6 @@ const novler = (Object.keys(MUELLIF_NOV) as (keyof typeof MUELLIF_NOV)[]).filter
   .a-top { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; color: var(--accent); font-weight: 600; }
   .a-title { font-family: var(--f-ui); font-size: 1.36rem; font-weight: 650; letter-spacing: -0.01em; line-height: 1.2; }
   .arts a:hover .a-title { color: var(--accent); }
-  .empty { padding: 2rem 0 5rem; color: var(--muted); }
+  .empty { padding: 1rem 0 5rem; color: var(--muted); }
+  .empty-go { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1.4rem; }
 </style>

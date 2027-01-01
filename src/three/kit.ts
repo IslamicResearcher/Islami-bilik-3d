@@ -17,6 +17,12 @@ export function can3d() {
   try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; }
 }
 
+/** Hissə-hissə qurma: `yield` olan yerdə brauzer nəfəs alır. tam() dərhal axıra çatdırır, hisse() hər `ms`-dən bir fasilə verir */
+export type Son<F> = F extends (...a: never[]) => Generator<unknown, infer R> ? R : never;
+export function tam<T>(g: Generator<unknown, T>): T { for (;;) { const n = g.next(); if (n.done) return n.value; } }
+export async function hisse<T>(g: Generator<unknown, T>, ms = 10): Promise<T> {
+  for (;;) { const t = performance.now(); do { const n = g.next(); if (n.done) return n.value; } while (performance.now() - t < ms); await new Promise((r) => setTimeout(r)); }
+}
 export const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 export const smooth = (t: number) => { const x = clamp(t); return x * x * (3 - 2 * x); };
@@ -111,10 +117,26 @@ export function dome(R: number, H: number, ribs = 32, seg = 6) {
 }
 
 /* ---------- Naxış toxumaları (kətanda çəkilir) ---------- */
+/** Maili baxanda toxumanın aydınlığı: telefonda yarısı kifayətdir */
+const ANI = matchMedia('(max-width: 820px)').matches ? 4 : 8;
+/**
+ * Hazır küy. Əvvəl hər pikseldə sinuslarla hesablanırdı və kadrın ən bahalı hissəsi idi; indi bir toxuma oxunuşudur.
+ * R: sadə küy (buludlar), G: iki qatlı küy (daşın çaları). Dövr 32 xana, kənarları birləşir.
+ */
+export const KUY = (() => {
+  let t: THREE.DataTexture | null = null;
+  return () => {
+    if (t) return t; const n = 256, d = new Uint16Array(n * n * 2), rnd = mulberry(77);
+    const qat = (xana: number) => { const g = Float32Array.from({ length: xana * xana }, rnd); return (i: number, j: number) => { const u = (i / n) * xana, v = (j / n) * xana, a = Math.floor(u), b = Math.floor(v), q = (x: number, y: number) => g[(y % xana) * xana + (x % xana)], fu = smooth(u - a), fv = smooth(v - b); return lerp(lerp(q(a, b), q(a + 1, b), fu), lerp(q(a, b + 1), q(a + 1, b + 1), fu), fv); }; };
+    const A = qat(32), B = qat(32), C = qat(96), h = THREE.DataUtils.toHalfFloat;
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = (j * n + i) * 2; d[k] = h(A(i, j)); d[k + 1] = h(B(i, j) * 0.6 + C(i, j) * 0.4); }
+    t = new THREE.DataTexture(d, n, n, THREE.RGFormat, THREE.HalfFloatType); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
+  };
+})();
 function canvas(w: number, h: number) { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')!] as const; }
 export function tex(c: HTMLCanvasElement, srgb = true, rx = 1, ry = rx) {
   const t = new THREE.CanvasTexture(c);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 8;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = srgb ? ANI : ANI / 2;
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
@@ -155,8 +177,8 @@ function kasiH(n = 2, size = 512) {
 }
 /** Hündürlük şəklindən normal xəritə (dikişsiz) */
 export function normalFrom(h: HTMLCanvasElement, k = 2, soft = true) {
-  const w = h.width, H = h.height, [c, x] = canvas(w, H);
-  if (soft) { const [q, y] = canvas(w / 2, H / 2); y.drawImage(h, 0, 0, w / 2, H / 2); x.drawImage(q, 0, 0, w, H); } else x.drawImage(h, 0, 0);
+  // Yumşaq variant yarı ölçüdə hesablanır: nəticə eynidir, iş dörd dəfə az
+  const q = soft ? 2 : 1, w = h.width / q, H = h.height / q, [c, x] = canvas(w, H); k /= q; x.drawImage(h, 0, 0, w, H);
   const a = x.getImageData(0, 0, w, H).data, o = x.createImageData(w, H), g = (i: number, j: number) => a[(((j + H) % H) * w + ((i + w) % w)) * 4] / 255;
   for (let j = 0; j < H; j++) for (let i = 0; i < w; i++) {
     const dx = (g(i - 1, j) - g(i + 1, j)) * k, dy = (g(i, j + 1) - g(i, j - 1)) * k, l = 1 / Math.hypot(dx, dy, 1), t = (j * w + i) * 4;
@@ -385,40 +407,37 @@ export { seal, toPath };
 /** Səthlərə ortaq əlavə: iri çalar ləkələri, bina üçün künc kölgəsi (AO), istəyə görə dünya koordinatlı hörgü */
 export const SETH = { uAO: { value: 0 } };
 const AO = /* glsl */ `
-  float kolge(vec3 p){ if(uAO<.5) return 1.; float a=atan(p.x,p.z),k=floor(a/.7853982+.5)*.7853982; vec2 dr=vec2(sin(k),cos(k)); float d=dot(p.xz,dr),u=abs(dot(p.xz,vec2(dr.y,-dr.x))),y=abs(p.y)-1.2,o=1.;
+  float kolge(vec3 p){ if(uAO<.5||dot(p.xz,p.xz)>170.) return 1.; float a=atan(p.x,p.z),k=floor(a/.7853982+.5)*.7853982; vec2 dr=vec2(sin(k),cos(k)); float d=dot(p.xz,dr),u=abs(dot(p.xz,vec2(dr.y,-dr.x))),y=abs(p.y)-1.2,o=1.;
     if(y<8.45&&d<9.7){ o*=1.-.62*smoothstep(6.9,8.35,y); o*=mix(.68,1.,smoothstep(-.1,1.5,y)); if(u<1.8&&y<5.8) o*=mix(.38,1.,smoothstep(7.9,9.1,d)); if(d<9.38) o*=mix(1.,.72,smoothstep(3.35,3.,u)*step(1.7,u)*smoothstep(7.8,7.2,y)); }
     if(y<.12&&d>9.) o*=mix(.5,1.,smoothstep(9.3,10.9,d));
     if(y>9.2&&d<7.) { o*=mix(.62,1.,smoothstep(10.05,11.,y)); o*=1.-.5*smoothstep(11.7,12.55,y)*step(y,12.7); }
     if(y>12.7) o*=mix(.72,1.,smoothstep(12.8,14.4,y));
     return o; }`;
-export function seth<T extends THREE.MeshStandardMaterial>(m: T, stone?: { map: THREE.Texture; h: THREE.Texture; k: number }): T {
+export function seth<T extends THREE.MeshStandardMaterial>(m: T, stone?: { map: THREE.Texture; n: THREE.Texture; k: number }): T {
   m.onBeforeCompile = (s) => {
-    s.uniforms.uAO = SETH.uAO; if (stone) { s.uniforms.tS = { value: stone.map }; s.uniforms.tH = { value: stone.h }; }
+    s.uniforms.uAO = SETH.uAO; s.uniforms.tK = { value: KUY() }; if (stone) { s.uniforms.tS = { value: stone.map }; s.uniforms.tN = { value: stone.n }; }
     s.vertexShader = 'varying vec3 vW;\n' + s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
       { vec4 w=vec4(transformed,1.);
       #ifdef USE_INSTANCING
         w=instanceMatrix*w;
       #endif
       vW=(modelMatrix*w).xyz; }`);
-    s.fragmentShader = `varying vec3 vW; uniform float uAO; ${stone ? 'uniform sampler2D tS,tH; vec2 sUv;' : ''}
-      float hs(vec3 p){ return fract(sin(dot(p,vec3(12.99,78.23,37.72)))*43758.55); }
-      float ns(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(hs(i),hs(i+vec3(1,0,0)),f.x),mix(hs(i+vec3(0,1,0)),hs(i+vec3(1,1,0)),f.x),f.y),mix(mix(hs(i+vec3(0,0,1)),hs(i+vec3(1,0,1)),f.x),mix(hs(i+vec3(0,1,1)),hs(i+vec3(1,1,1)),f.x),f.y),f.z); }
+    s.fragmentShader = `varying vec3 vW; uniform float uAO; uniform sampler2D tK; ${stone ? 'uniform sampler2D tS,tN; vec2 sUv; vec3 sT,sB;' : ''}
       ${AO}\n` + s.fragmentShader.replace('#include <map_fragment>', `${stone ? `vec3 wn=normalize(inverseTransformDirection(normalize(vNormal),viewMatrix)); vec2 tg=normalize(vec2(wn.z,-wn.x)+1e-5);
-        sUv=(abs(wn.y)>.75?vW.xz:vec2(dot(vW.xz,tg),vW.y))*${stone.k.toFixed(3)}; diffuseColor*=texture2D(tS,sUv);` : '#include <map_fragment>'}
-        { float n=ns(vW*.55)*.6+ns(vW*1.9)*.4; diffuseColor.rgb*=mix(vec3(.86,.85,.88),vec3(1.09,1.07,1.02),n); diffuseColor.rgb*=mix(vec3(.4,.35,.46),vec3(1.),kolge(vW)); }`)
+        if(abs(wn.y)>.75){ sUv=vW.xz; sT=vec3(1,0,0); sB=vec3(0,0,1); } else { sUv=vec2(dot(vW.xz,tg),vW.y); sT=vec3(tg.x,0,tg.y); sB=vec3(0,1,0); } sUv*=${stone.k.toFixed(3)}; diffuseColor*=texture2D(tS,sUv);` : '#include <map_fragment>'}
+        { float n=texture2D(tK,(vW.xz+vW.y*vec2(.92,.38))*.0172).g; diffuseColor.rgb*=mix(vec3(.86,.85,.88),vec3(1.09,1.07,1.02),n); diffuseColor.rgb*=mix(vec3(.4,.35,.46),vec3(1.),kolge(vW)); }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        ${stone ? `{ vec2 dx=dFdx(sUv),dy=dFdy(sUv); float h=texture2D(tH,sUv).r; vec2 dH=vec2(texture2D(tH,sUv+dx).r-h,texture2D(tH,sUv+dy).r-h)*.035;
-          vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx); float dt=dot(sx,r1); normal=normalize(abs(dt)*normal-sign(dt)*(dH.x*r1+dH.y*r2)); }` : ''}`);
+        ${stone ? `{ vec3 nm=texture2D(tN,sUv).xyz*2.-1.; normal=normalize((viewMatrix*vec4(sT*nm.x+sB*nm.y,0.)).xyz+normal*nm.z); }` : ''}`);
   };
   m.customProgramCacheKey = () => 'seth' + (stone ? stone.k : 0);
   return m;
 }
-export function materials() {
+export function* materials() {
   const M = THREE.MeshStandardMaterial, big = matchMedia('(min-width: 821px)').matches, kS = big ? 1024 : 512;
-  const stoneTex = tex(das(), true, 0.32), [hc, hh] = horgu(big ? 1024 : 512), hT = { map: tex(hc), h: tex(hh, false), k: 0.32 };
-  const kh = kasiH(2, 512), nT = normalFrom(kh, 2.4), rT = kasiR(kh);
+  const stoneTex = tex(das(), true, 0.32), [hc, hh] = horgu(big ? 1024 : 512), hT = { map: tex(hc), n: tex(normalFrom(hh, 2), false), k: 0.32 }; yield;
+  const kh = kasiH(2, 512), nT = normalFrom(kh, 2.4), rT = kasiR(kh); yield;
   const kas = (o: KasiReng, r: number) => seth(new M({ map: tex(kasi(o, 2, kS), true, r), normalMap: tex(nT, false, r), roughnessMap: tex(rT, false, r), roughness: 1, metalness: 0.03, envMapIntensity: 1.25 }));
-  const [gc, gh] = dilim(), gb = (c: HTMLCanvasElement, srgb: boolean) => { const t = tex(c, srgb); t.repeat.set(32, 1); t.wrapT = THREE.ClampToEdgeWrapping; return t; };
+  const [gc, gh] = dilim(), gb = (c: HTMLCanvasElement, srgb: boolean) => { const t = tex(c, srgb); t.repeat.set(32, 1); t.wrapT = THREE.ClampToEdgeWrapping; return t; }; yield;
   return {
     das: seth(new M({ roughness: 0.9, metalness: 0 }), hT),
     dasT: seth(new M({ map: stoneTex, color: '#d8c6a4', roughness: 0.92 })),
@@ -435,7 +454,7 @@ export function materials() {
     isiq: new M({ color: '#3a2a14', emissive: '#ffb95a', emissiveIntensity: 1, roughness: 1 }),
   };
 }
-export type Mats = ReturnType<typeof materials>;
+export type Mats = Son<typeof materials>;
 
 /** Parıltı üçün mühit xəritəsi: yumşaq səma və bir neçə işıq lövhəsi */
 export function environment(renderer: THREE.WebGLRenderer) {

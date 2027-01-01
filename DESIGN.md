@@ -141,7 +141,8 @@ Sayt GitHub Pages-də statik işləyir, ayrıca server yoxdur:
 - Qapının içində pillə-pillə daralan tağlı dəhliz var; yalnız qapı açıq olanda çəkilir.
 - Qəndilin formasında muzeylərdəki məscid çıraqları əsas götürülüb. Üzərində yalnız naxış var, yazı yoxdur.
 - Telefonda ağaclar 48 radiusdan kənarda əkilir, çünki kamera 42 radiusda dolanır.
-- Sürət: çözünürlük tavanı 1.3 (telefon) və 1.25 (kompüter), yavaş cihazda özü 0.75-ə qədər düşür, sonra sabit 30 kadr. Növbəti aləm `isit()` ilə əvvəlcədən hazırlanır. Parıltı (bloom) yoxdur: bütün şeyderləri ikinci dəfə yığdırırdı.
+- Sürət: səhnə 1.3 çözünürlüklə açılır. Kadrlar vaxtında çatırsa, 1.7-yə qədər qalxır, çatmırsa, 0.75-ə qədər düşür, sonra sabit 30 kadr. Növbəti aləm `isit()` ilə əvvəlcədən hazırlanır. Parıltı (bloom) yoxdur: bütün şeyderləri ikinci dəfə yığdırırdı. Ağır qurma funksiyaları (`materials`, `makePavilion`, `makeHall`) generatordur: uzun işin ortasına `yield` qoy ki, brauzer nəfəs alsın (`hisse()`, `qurYavas()`).
+- Şeyderdə sinuslu küy yazma: `KUY()` hazır toxumadır (R: sadə, G: iki qatlı), bir oxunuş kifayətdir.
 
 ## Köhnə saytın elementləri 3D-də
 

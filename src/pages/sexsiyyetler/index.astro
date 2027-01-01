@@ -17,5 +17,6 @@ const list = (await getCollection('sexsiyyetler')).sort((a, b) => a.data.ad.loca
   .people a { display: grid; grid-template-columns: 1fr auto; padding: 1rem 0; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--ink); }
   .p-name { font-family: var(--f-ui); font-size: 1.24rem; font-weight: 650; letter-spacing: -0.01em; }
   .p-ar { color: var(--accent); font-size: 1.3rem; grid-row: span 2; align-self: center; }
+  .people .small { grid-column: 1; }
   .people a:hover .p-name { color: var(--accent); }
 </style>

@@ -1,11 +1,14 @@
 ---
 import Icon from './Icon.astro';
+import { getCollection } from 'astro:content';
 import { url, SITE } from '../lib/site';
+// Boş bölmə menyuda görünmür: ilk məqalə əlavə olunanda link özü qayıdır
+const meqaleVar = (await getCollection('meqaleler', (e) => e.data.kateqoriya !== 'Portal')).length > 0;
 const path = Astro.url.pathname;
 const nav = [
   { href: url('kitabxana/'), ad: 'Kitabxana' },
   { href: url('silsileler/'), ad: 'Silsilələr' },
-  { href: url('meqaleler/'), ad: 'Məqalələr' },
+  ...(meqaleVar ? [{ href: url('meqaleler/'), ad: 'Məqalələr' }] : []),
   { href: url('qeydler/'), ad: 'Düşüncə dəftəri' },
   { href: url('lugat/'), ad: 'Lüğət' },
   { href: url('xronologiya/'), ad: 'Xronologiya' },
@@ -98,7 +101,7 @@ const cur = (h: string) => (path.startsWith(h) ? 'page' : undefined);
   .bottom-nav { display: none; }
   @media (max-width: 1080px) {
     .main-nav { display: none; }
-    .header-tools { margin-left: auto; }
+    .main-nav + .header-tools { margin-left: auto; margin-right: -0.7rem; }
   }
   @media (max-width: 920px) {
     .hide-mobile, .st-text, kbd { display: none; }

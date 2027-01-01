@@ -68,13 +68,14 @@ const back = Object.fromEntries(await Promise.all(terms.map(async (t) => [t.id, 
 </script>
 <style>
   .head { padding: 0 0 1rem; }
+  .head .small { margin: 0.9rem 0 0; }
   .head h1 { font-size: var(--step-5); margin-bottom: 0.2em; }
   .filter-input { width: 100%; font: inherit; padding: 0.8rem 1rem; border-radius: var(--r-s); border: 1px solid var(--line); background: var(--surface); color: var(--ink); margin-top: 0.5rem; }
   .harfler { position: sticky; top: 67px; z-index: 4; display: flex; flex-wrap: wrap; gap: 0.1rem; padding-block: 0.5rem; margin-bottom: 0.5rem; background: var(--bg); border-bottom: 1px solid var(--line); }
   .harfler a { flex: 1 0 1.75rem; display: grid; place-items: center; height: 2.15rem; border-radius: var(--r-s); font-family: var(--f-display); font-size: 1.05rem; font-weight: 600; color: var(--ink); text-decoration: none; transition: background var(--t-std) var(--ease), color var(--t-std) var(--ease); }
   .harfler a:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
   .harfler a.is-off { color: var(--muted); opacity: 0.45; pointer-events: none; }
-  @media (max-width: 600px) { .harfler { flex-wrap: nowrap; overflow-x: auto; padding-right: 2.5rem; scrollbar-width: none; } .harfler a { flex: none; min-width: 2.15rem; } }
+  @media (max-width: 600px) { .harfler { flex-wrap: nowrap; overflow-x: auto; padding-right: 2.5rem; scrollbar-width: none; -webkit-mask: linear-gradient(90deg, #000 calc(100% - 3rem), transparent); mask: linear-gradient(90deg, #000 calc(100% - 3rem), transparent); } .harfler a { flex: none; min-width: 2.15rem; } }
   .harf-qrup { scroll-margin-top: 8rem; }
   .harf-h { display: flex; align-items: center; gap: 0.8rem; margin: 2rem 0 0; font-family: var(--f-display); font-size: var(--step-3); font-weight: 600; line-height: 1; color: var(--accent); scroll-margin-top: 8rem; }
   .harf-h::after { content: ''; flex: 1; height: 1px; background: var(--line); }

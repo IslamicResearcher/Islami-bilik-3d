@@ -23,7 +23,7 @@ import Base from '../layouts/Base.astro';
   const status = document.querySelector<HTMLElement>('.status')!;
   const list = document.querySelector<HTMLOListElement>('.results')!;
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-  let pf: any = null;
+  let pf: any = null, sira = 0;
   async function load() {
     if (pf) return pf;
     try {
@@ -33,6 +33,7 @@ import Base from '../layouts/Base.astro';
     return pf;
   }
   async function run(q: string) {
+    const bu = ++sira; // köhnə sorğunun gec gələn cavabı yenisinə qarışmasın
     list.innerHTML = '';
     if (!q.trim()) { status.textContent = ''; return; }
     status.textContent = 'Axtarılır…';
@@ -45,6 +46,7 @@ import Base from '../layouts/Base.astro';
       const data: R[] = await Promise.all(res.results.slice(0, 20).map((r: any) => r.data()));
       data.forEach((d) => { if (!seen.has(d.url)) seen.set(d.url, d); });
     }
+    if (bu !== sira) return;
     const items = [...seen.values()];
     status.textContent = items.length ? `${items.length} nəticə tapıldı` : `“${q}” üçün nəticə tapılmadı. Daha qısa söz və ya başqa yazılış yoxlayın.`;
     for (const d of items) {
@@ -60,7 +62,7 @@ import Base from '../layouts/Base.astro';
   if (q0) { input.value = q0; run(q0); } else input.focus();
 </script>
 <style>
-  .head { padding: 0 0 1rem; } .head h1 { font-size: var(--step-5); margin-bottom: 0.3em; }
+  .head { padding: 0 0 1rem; } .sform + .small { margin-top: 1rem; } .head h1 { font-size: var(--step-5); margin-bottom: 0.3em; }
   .sform { display: flex; gap: 0.5rem; }
   .sform input { flex: 1; min-width: 0; font: inherit; font-size: 1.1rem; padding: 0.8rem 1.1rem; border-radius: var(--r-s); border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
   .results { list-style: none; padding: 0; }
